@@ -1,7 +1,7 @@
 import { ClipboardList, History, LogOut, MapPin, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Navigate, Outlet } from "react-router";
-import { type Role, useSessionStore } from "../stores/sessionStore";
+import { Link, NavLink, Outlet } from "react-router";
+import type { Role } from "../types";
 import { LanguageSelect } from "./LanguageSelect";
 
 type Tab = { to: string; key: "ride" | "myRides" | "operations" | "places"; icon: LucideIcon; end?: boolean };
@@ -22,10 +22,6 @@ const TABS: Record<Role, Tab[]> = {
 /** The frame around one role's pages: a slim top bar, the page, and (for riders) a tab bar. */
 export function AppLayout({ role }: { role: Role }) {
   const { t } = useTranslation();
-  const currentRole = useSessionStore((s) => s.role);
-  const signOut = useSessionStore((s) => s.signOut);
-
-  if (currentRole !== role) return <Navigate to="/" replace />;
 
   return (
     <div className="flex h-dvh flex-col bg-neutral-100 text-neutral-900">
@@ -36,15 +32,14 @@ export function AppLayout({ role }: { role: Role }) {
         </div>
         <div className="flex items-center gap-2">
           <LanguageSelect />
-          <button
-            type="button"
-            onClick={signOut}
+          <Link
+            to="/"
             aria-label={t("nav.switchRole")}
             title={t("nav.switchRole")}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-300 text-neutral-700"
           >
             <LogOut className="h-4 w-4" aria-hidden />
-          </button>
+          </Link>
         </div>
       </header>
 

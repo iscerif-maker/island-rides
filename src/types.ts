@@ -1,6 +1,9 @@
 import type { ZoneId } from "./data/zones";
 
 /** A real point on the map. */
+/** Who is using the app. Each role has its own pages. */
+export type Role = "rider" | "driver" | "admin";
+
 export interface Coords {
   lat: number;
   lng: number;

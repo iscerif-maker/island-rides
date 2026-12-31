@@ -1,22 +1,21 @@
 import { CarTaxiFront, ShieldCheck, User, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Navigate } from "react-router";
+import { Link } from "react-router";
 import { LanguageSelect } from "../../components/LanguageSelect";
-import { HOME_OF, type Role, useSessionStore } from "../../stores/sessionStore";
+import type { Role } from "../../types";
 
-const ROLES: { role: Role; icon: LucideIcon }[] = [
-  { role: "rider", icon: User },
-  { role: "driver", icon: CarTaxiFront },
-  { role: "admin", icon: ShieldCheck }
+const ROLES: { role: Role; to: string; icon: LucideIcon }[] = [
+  { role: "rider", to: "/rider", icon: User },
+  { role: "driver", to: "/driver", icon: CarTaxiFront },
+  { role: "admin", to: "/admin", icon: ShieldCheck }
 ];
 
-/** DEVELOPMENT ONLY: pick a role with a button. Real sign-in replaces this screen later. */
+/**
+ * DEVELOPMENT ONLY: pick a role with a button. Nothing is remembered, so this screen always
+ * shows all three. Real sign-in replaces it later.
+ */
 export function SignInPage() {
   const { t } = useTranslation();
-  const role = useSessionStore((s) => s.role);
-  const signIn = useSessionStore((s) => s.signIn);
-
-  if (role) return <Navigate to={HOME_OF[role]} replace />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-brand px-6 pb-8 pt-4 text-white">
@@ -30,16 +29,15 @@ export function SignInPage() {
       </div>
       <div className="mx-auto w-full max-w-sm space-y-3">
         <h2 className="text-center text-sm font-bold text-white/90">{t("signIn.title")}</h2>
-        {ROLES.map(({ role: option, icon: Icon }) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => signIn(option)}
+        {ROLES.map(({ role, to, icon: Icon }) => (
+          <Link
+            key={role}
+            to={to}
             className="flex w-full items-center gap-3 rounded-2xl bg-white px-5 py-4 text-left text-base font-extrabold text-neutral-900 shadow-lg active:scale-[0.99]"
           >
             <Icon className="h-5 w-5 text-brand" aria-hidden />
-            {t(`signIn.${option}`)}
-          </button>
+            {t(`signIn.${role}`)}
+          </Link>
         ))}
         <p className="text-center text-xs text-white/75">{t("signIn.devNote")}</p>
       </div>
