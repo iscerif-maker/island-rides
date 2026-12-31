@@ -57,6 +57,7 @@ function pastRide(
     fare,
     status: "completed",
     driverId,
+    completedAt: rest.createdAt,
     ...rest
   };
 }

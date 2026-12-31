@@ -11,6 +11,7 @@ import { acceptRide, completeRide, releaseRide, reportBreakdown, startTrip } fro
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
 import type { Driver, Ride } from "../../types";
+import { CouncilShare } from "./CouncilShare";
 
 /** The driver's one screen: go online, take a request, then one big button per step of the ride. */
 export function DriverPage() {
@@ -48,6 +49,7 @@ export function DriverPage() {
             </button>
           </div>
           {driver.isOnline && <Requests requests={requests} driverId={driver.id} />}
+          <CouncilShare key={driver.id} driverId={driver.id} />
           <Today driver={driver} />
           <label className="flex items-center justify-between gap-3 text-sm text-neutral-600">
             {t("driver.drivingAs")}

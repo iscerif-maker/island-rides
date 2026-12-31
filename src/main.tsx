@@ -4,6 +4,8 @@ import { RouterProvider } from "react-router";
 import "./i18n";
 import "./index.css";
 import { router } from "./router";
+// Loaded here so it hears the browser's install offer, which can come before any screen is drawn.
+import "./utils/installPrompt";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -19,7 +19,7 @@ export const useRidesStore = create<RidesState>()(
       patch: (rideId, changes) =>
         set((s) => ({ rides: s.rides.map((r) => (r.id === rideId ? { ...r, ...changes } : r)) }))
     }),
-    { name: "island-rides.rides.v2" }
+    { name: "island-rides.rides.v3" }
   )
 );
 syncAcrossTabs(useRidesStore);

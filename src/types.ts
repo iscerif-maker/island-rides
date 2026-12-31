@@ -49,6 +49,38 @@ export interface Driver {
   earnedToday: number;
 }
 
+export type Currency = "USD" | "KHR";
+
+/** A driver's payment of the council's share, sent in as a screenshot of their bank app. */
+export interface CouncilPayment {
+  id: string;
+  driverId: string;
+  /** The amount as paid, in `currency`. */
+  amount: number;
+  currency: Currency;
+  /** The same amount in US dollars, at the rate in the settings when it was sent. */
+  amountUsd: number;
+  /** The bank's reference number, when the screenshot shows one. */
+  reference?: string;
+  /** The date as written on the screenshot, when it shows one. */
+  dateOnReceipt?: string;
+  /** The screenshot, made small, as a data URL. */
+  screenshot: string;
+  /** ISO time the driver sent it. */
+  sentAt: string;
+  /** Staff confirm or reject each payment by eye. A rejected payment does not count. */
+  status: "sent" | "confirmed" | "rejected";
+}
+
+export interface CouncilSettings {
+  /** The council's share of every fare, in percent. */
+  sharePercent: number;
+  /** How many riel count as one US dollar. */
+  khrPerUsd: number;
+  /** The council's KHQR picture as a data URL. None until staff add it. */
+  khqrImage?: string;
+}
+
 export type RideStatus = "requested" | "driver_on_the_way" | "on_trip" | "completed" | "cancelled";
 
 export interface Ride {
@@ -69,4 +101,6 @@ export interface Ride {
   rating?: { stars: number; review?: string };
   /** ISO time the ride was booked. */
   createdAt: string;
+  /** ISO time the ride was finished. The council's share of its fare is due from this day. */
+  completedAt?: string;
 }

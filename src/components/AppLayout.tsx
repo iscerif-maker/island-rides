@@ -1,10 +1,10 @@
-import { Banknote, CircleDashed, ClipboardList, Flag, History, LogOut, MapPin, Users, type LucideIcon } from "lucide-react";
+import { Banknote, CircleDashed, ClipboardList, Flag, History, Landmark, LogOut, MapPin, Users, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
 import type { Role } from "../types";
 import { LanguageSelect } from "./LanguageSelect";
 
-type Tab = { to: string; key: "ride" | "myRides" | "rides" | "drivers" | "fares" | "zones" | "places" | "reports"; icon: LucideIcon; end?: boolean };
+type Tab = { to: string; key: "ride" | "myRides" | "rides" | "drivers" | "council" | "fares" | "zones" | "places" | "reports"; icon: LucideIcon; end?: boolean };
 
 /** The tabs at the bottom of the screen for each role. A driver has one screen, so no tabs. */
 const TABS: Record<Role, Tab[]> = {
@@ -16,6 +16,7 @@ const TABS: Record<Role, Tab[]> = {
   admin: [
     { to: "/admin", key: "rides", icon: ClipboardList, end: true },
     { to: "/admin/drivers", key: "drivers", icon: Users },
+    { to: "/admin/council", key: "council", icon: Landmark },
     { to: "/admin/fares", key: "fares", icon: Banknote },
     { to: "/admin/zones", key: "zones", icon: CircleDashed },
     { to: "/admin/places", key: "places", icon: MapPin },
@@ -53,9 +54,10 @@ export function AppLayout({ role }: { role: Role }) {
 
       {TABS[role].length > 0 && (
         <nav aria-label={t("nav.label")} className="z-20 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)]">
-          <ul className="mx-auto flex max-w-md">
+          {/* With many tabs the row scrolls sideways instead of squeezing the labels. */}
+          <ul className="mx-auto flex max-w-xl overflow-x-auto">
             {TABS[role].map(({ to, key, icon: Icon, end }) => (
-              <li key={to} className="flex-1">
+              <li key={to} className="min-w-16 flex-1">
                 <NavLink
                   to={to}
                   end={end}

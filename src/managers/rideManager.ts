@@ -1,6 +1,8 @@
+import { SEED_COUNCIL_SETTINGS } from "../data/councilShare";
 import { SEED_FARES } from "../data/fares";
 import { MAX_PASSENGERS, SEED_ZONES } from "../data/zones";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
+import { useCouncilStore } from "../stores/councilStore";
 import { useDriversStore } from "../stores/driversStore";
 import { useFaresStore } from "../stores/faresStore";
 import { nextId } from "../stores/nextId";
@@ -151,7 +153,7 @@ export function completeRide(rideId: string): boolean {
   const ride = getRide(rideId);
   const driver = useDriversStore.getState().drivers.find((d) => d.id === ride.driverId);
   if (ride.status !== "on_trip" || !driver) return false;
-  useRidesStore.getState().patch(rideId, { status: "completed" });
+  useRidesStore.getState().patch(rideId, { status: "completed", completedAt: new Date().toISOString() });
   useDriversStore.getState().patch(driver.id, {
     location: ride.dropoff.coords,
     ridesToday: driver.ridesToday + 1,
@@ -168,5 +170,6 @@ export function resetDemoData() {
   useReportsStore.setState({ reports: [] });
   usePlacesStore.setState({ places: SEED_PLACES });
   useZonesStore.setState({ zones: SEED_ZONES });
+  useCouncilStore.setState({ payments: [], settings: SEED_COUNCIL_SETTINGS });
   useFaresStore.setState({ fares: SEED_FARES });
 }

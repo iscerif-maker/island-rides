@@ -1,6 +1,7 @@
 import { CarTaxiFront, ShieldCheck, User, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { InstallButton } from "../../components/InstallButton";
 import { LanguageSelect } from "../../components/LanguageSelect";
 import type { Role } from "../../types";
 
@@ -40,6 +41,7 @@ export function SignInPage() {
           </Link>
         ))}
         <p className="text-center text-xs text-white/75">{t("signIn.devNote")}</p>
+        <InstallButton />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { AppLayout } from "./components/AppLayout";
+import { CouncilPage } from "./features/admin/CouncilPage";
 import { DriversPage } from "./features/admin/DriversPage";
 import { FaresPage } from "./features/admin/FaresPage";
 import { PlacesPage } from "./features/admin/PlacesPage";
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <RidesPage /> },
       { path: "drivers", element: <DriversPage /> },
+      { path: "council", element: <CouncilPage /> },
       { path: "fares", element: <FaresPage /> },
       { path: "zones", element: <ZonesPage /> },
       { path: "places", element: <PlacesPage /> },

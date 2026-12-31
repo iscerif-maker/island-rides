@@ -3,6 +3,19 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+/** A Workbox rule: answer from the phone's saved copy, and fetch only what is not saved yet. */
+function savedOnFirstUse(urlPattern: RegExp, cacheName: string, maxEntries: number, days = 365) {
+  return {
+    urlPattern,
+    handler: "CacheFirst" as const,
+    options: {
+      cacheName,
+      expiration: { maxEntries, maxAgeSeconds: 60 * 60 * 24 * days },
+      cacheableResponse: { statuses: [0, 200] }
+    }
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -13,6 +26,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       pwaAssets: { config: true, overrideManifestIcons: true },
       manifest: {
+        id: "/",
+        scope: "/",
         name: "Island Rides",
         short_name: "Island Rides",
         description: "Book a tuk tuk on Koh Rong.",
@@ -23,7 +38,17 @@ export default defineConfig({
         theme_color: "#0f766e",
         background_color: "#0f766e"
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,ico,png,svg}"] },
+      workbox: {
+        // The whole app is saved on the phone when it is first opened, so it opens with no connection.
+        globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        // Things that come from other sites are saved the first time they are used:
+        // the fonts, the map, and the reader for payment screenshots.
+        runtimeCaching: [
+          savedOnFirstUse(/^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i, "fonts", 30),
+          savedOnFirstUse(/^https:\/\/tiles\.openfreemap\.org\/.*/i, "map", 2000, 30),
+          savedOnFirstUse(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(tesseract\.js|@tesseract\.js-data)[^/]*\/.*/i, "screenshot-reader", 10)
+        ]
+      },
       devOptions: { enabled: true }
     })
   ],
