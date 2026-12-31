@@ -60,6 +60,8 @@ const REACH = 14;
 
 /** The saved place whose dot is under, or a finger's width from, a mouse or tap event, if any. */
 function placeUnder(event: MapLayerMouseEvent): { name: string; coords: Coords } | null {
+  // The dots are not on the map until its style has loaded, which is slow on a weak connection.
+  if (!event.target.getLayer("places-dot")) return null;
   const { x, y } = event.point;
   const [feature] = event.target.queryRenderedFeatures(
     [
