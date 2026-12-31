@@ -7,11 +7,10 @@ import { useCouncilStore } from "../../stores/councilStore";
 import { useRidesStore } from "../../stores/ridesStore";
 import type { Currency } from "../../types";
 import { readReceiptText } from "../../utils/receiptText";
-import { readTextIn, smallCopyOf } from "../../utils/screenshot";
+import { readTextIn } from "../../utils/screenshot";
 
-/** What the driver has picked and what the app read from it, before it is sent. */
+/** What the app read from the driver's screenshot, before it is sent. The picture itself is not kept. */
 interface Draft {
-  screenshot: string;
   amount: string;
   currency: Currency;
   reference?: string;
@@ -20,7 +19,7 @@ interface Draft {
 
 /**
  * The driver's part of the council's share, in three steps: see what is owed, pay the council's
- * KHQR in their own bank app, send a screenshot of the payment.
+ * KHQR in their own bank app, pick the screenshot of the payment so the app can read it.
  */
 export function CouncilShare({ driverId }: { driverId: string }) {
   const { t } = useTranslation();
@@ -33,7 +32,7 @@ export function CouncilShare({ driverId }: { driverId: string }) {
   const [open, setOpen] = useState(false);
   const [reading, setReading] = useState(false);
   const [draft, setDraft] = useState<Draft>();
-  const [problem, setProblem] = useState<PaymentProblem | "unreadable" | null>(null);
+  const [problem, setProblem] = useState<PaymentProblem | null>(null);
   const [sent, setSent] = useState(false);
 
   const pick = async (file: File | undefined) => {
@@ -41,22 +40,15 @@ export function CouncilShare({ driverId }: { driverId: string }) {
     setReading(true);
     setProblem(null);
     setSent(false);
-    try {
-      const screenshot = await smallCopyOf(file);
-      // The picture is kept even when its text cannot be read; the driver then types the amount.
-      const details = await readTextIn(file).then(readReceiptText, () => ({}) as ReturnType<typeof readReceiptText>);
-      setDraft({
-        screenshot,
-        amount: details.amount?.toString() ?? "",
-        currency: details.currency ?? "USD",
-        reference: details.reference,
-        dateOnReceipt: details.dateOnReceipt
-      });
-    } catch {
-      setProblem("unreadable");
-    } finally {
-      setReading(false);
-    }
+    // When the picture cannot be read, the driver types the amount instead.
+    const details = await readTextIn(file).then(readReceiptText, () => ({}) as ReturnType<typeof readReceiptText>);
+    setDraft({
+      amount: details.amount?.toString() ?? "",
+      currency: details.currency ?? "USD",
+      reference: details.reference,
+      dateOnReceipt: details.dateOnReceipt
+    });
+    setReading(false);
   };
 
   const send = () => {
@@ -69,16 +61,13 @@ export function CouncilShare({ driverId }: { driverId: string }) {
   };
 
   return (
-    <section className="space-y-3 rounded-2xl border border-neutral-200 p-4">
+    <section className={`space-y-3 rounded-2xl border p-4 ${account.blocked ? "border-rose-300 bg-rose-50" : "border-neutral-200"}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-neutral-600">{t("council.title")}</h2>
           <p className={`text-xl font-extrabold ${account.overdue > 0 ? "text-rose-800" : ""}`}>
             {account.owed > 0 ? t("council.youOwe", { amount: money(account.owed) }) : t("council.allPaid")}
           </p>
-          {account.overdue > 0 && (
-            <p className="text-sm font-semibold text-rose-800">{t("council.overdue", { amount: money(account.overdue) })}</p>
-          )}
         </div>
         {!open && (
           <button type="button" onClick={() => setOpen(true)} className="btn-primary shrink-0">
@@ -86,6 +75,13 @@ export function CouncilShare({ driverId }: { driverId: string }) {
           </button>
         )}
       </div>
+      {account.blocked ? (
+        <p role="alert" className="text-sm font-bold text-rose-800">
+          {t("council.blocked")}
+        </p>
+      ) : (
+        account.overdue > 0 && <p className="text-sm font-semibold text-rose-800">{t("council.overdueWarning")}</p>
+      )}
 
       {open && (
         <div className="space-y-3">
@@ -118,7 +114,6 @@ export function CouncilShare({ driverId }: { driverId: string }) {
                 send();
               }}
             >
-              <img src={draft.screenshot} alt={t("council.screenshot")} className="mx-auto max-h-56 rounded-xl border border-neutral-200" />
               <p className="text-sm text-neutral-600">{t(draft.amount ? "council.checkAmount" : "council.typeAmount")}</p>
               <div className="flex gap-2">
                 <input

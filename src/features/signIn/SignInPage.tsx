@@ -1,6 +1,7 @@
 import { CarTaxiFront, ShieldCheck, User, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { GoogleAccount } from "../../components/GoogleAccount";
 import { InstallButton } from "../../components/InstallButton";
 import { LanguageSelect } from "../../components/LanguageSelect";
 import type { Role } from "../../types";
@@ -29,6 +30,7 @@ export function SignInPage() {
         <p className="mt-1 text-white/85">{t("app.tagline")}</p>
       </div>
       <div className="mx-auto w-full max-w-sm space-y-3">
+        <GoogleAccount />
         <h2 className="text-center text-sm font-bold text-white/90">{t("signIn.title")}</h2>
         {ROLES.map(({ role, to, icon: Icon }) => (
           <Link

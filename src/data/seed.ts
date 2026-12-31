@@ -62,19 +62,22 @@ function pastRide(
   };
 }
 
+/** Sample rides are dated shortly before the app is opened, so no sample driver starts out overdue. */
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
 export const SEED_RIDES: Ride[] = [
   pastRide("RIDE-1003", "Sophie Martin", "koh_touch", "long_set", "drv-1", {
     passengers: 2,
-    createdAt: "2026-12-31T05:30:00.000Z",
+    createdAt: minutesAgo(30),
     rating: { stars: 5, review: "Friendly driver, smooth ride to the beach." }
   }),
   pastRide("RIDE-1002", "Alexandre Dupont", "sok_san", "koh_touch", "drv-2", {
     passengers: 3,
-    createdAt: "2026-12-31T03:05:00.000Z",
+    createdAt: minutesAgo(90),
     rating: { stars: 4 }
   }),
   pastRide("RIDE-1001", "Elena Rostova", "coconut_beach", "koh_touch", "drv-1", {
     passengers: 1,
-    createdAt: "2026-12-30T11:40:00.000Z"
+    createdAt: minutesAgo(150)
   })
 ];

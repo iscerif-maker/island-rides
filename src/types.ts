@@ -51,7 +51,10 @@ export interface Driver {
 
 export type Currency = "USD" | "KHR";
 
-/** A driver's payment of the council's share, sent in as a screenshot of their bank app. */
+/**
+ * A driver's payment of the council's share. The details are read from a screenshot of their
+ * bank app on the driver's own phone; the picture itself is never kept.
+ */
 export interface CouncilPayment {
   id: string;
   driverId: string;
@@ -64,8 +67,6 @@ export interface CouncilPayment {
   reference?: string;
   /** The date as written on the screenshot, when it shows one. */
   dateOnReceipt?: string;
-  /** The screenshot, made small, as a data URL. */
-  screenshot: string;
   /** ISO time the driver sent it. */
   sentAt: string;
   /** Staff confirm or reject each payment by eye. A rejected payment does not count. */

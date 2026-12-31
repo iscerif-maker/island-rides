@@ -1,12 +1,14 @@
 import { useDriversStore } from "../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../stores/ridesStore";
 import type { Coords } from "../types";
+import { isDriverBlocked } from "./councilManager";
 
 /** What a driver may change about themself. */
 
-/** A driver can go offline only between rides. */
+/** A driver can go offline only between rides, and online only while not blocked for unpaid council share. */
 export function setDriverOnline(driverId: string, isOnline: boolean): boolean {
   if (!isOnline && activeRideOf(driverId, useRidesStore.getState().rides)) return false;
+  if (isOnline && isDriverBlocked(driverId)) return false;
   useDriversStore.getState().patch(driverId, { isOnline });
   return true;
 }

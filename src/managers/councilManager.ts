@@ -1,23 +1,27 @@
-import { inUsd } from "../data/councilShare";
+import { councilAccount, inUsd } from "../data/councilShare";
 import { useCouncilStore } from "../stores/councilStore";
+import { useRidesStore } from "../stores/ridesStore";
 import type { CouncilSettings, Currency } from "../types";
 
 /** The rules for the council's share: drivers send in payments, staff confirm or reject them. */
 
-export type PaymentProblem = "amount" | "screenshot";
+export type PaymentProblem = "amount";
 
 export interface PaymentDraft {
   amount: number;
   currency: Currency;
   reference?: string;
   dateOnReceipt?: string;
-  /** The screenshot, made small, as a data URL. */
-  screenshot: string | undefined;
 }
 
-/** A driver sends in a payment with its screenshot. Returns what is missing, or `null` when sent. */
+/** True when the driver has left a day's share unpaid for two days. They cannot take rides until they pay. */
+export function isDriverBlocked(driverId: string, now = new Date()): boolean {
+  const { payments, settings } = useCouncilStore.getState();
+  return councilAccount(driverId, useRidesStore.getState().rides, payments, settings, now).blocked;
+}
+
+/** A driver sends in the details of a payment. Returns what is missing, or `null` when sent. */
 export function sendCouncilPayment(driverId: string, draft: PaymentDraft): PaymentProblem | null {
-  if (!draft.screenshot) return "screenshot";
   if (!Number.isFinite(draft.amount) || draft.amount <= 0) return "amount";
   const { add, settings } = useCouncilStore.getState();
   add({
@@ -26,8 +30,7 @@ export function sendCouncilPayment(driverId: string, draft: PaymentDraft): Payme
     currency: draft.currency,
     amountUsd: inUsd(draft.amount, draft.currency, settings),
     reference: draft.reference?.trim() || undefined,
-    dateOnReceipt: draft.dateOnReceipt?.trim() || undefined,
-    screenshot: draft.screenshot
+    dateOnReceipt: draft.dateOnReceipt?.trim() || undefined
   });
   return null;
 }

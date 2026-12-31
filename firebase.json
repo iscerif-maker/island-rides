@@ -1,0 +1,15 @@
+{
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Island Rides",
+        "supportEmail": "isceri.f@gmail.com",
+        "authorizedRedirectUris": [
+          "https://qr-tour-booking.web.app",
+          "https://qr-tour-booking.firebaseapp.com",
+          "http://localhost:5198"
+        ]
+      }
+    }
+  }
+}

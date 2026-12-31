@@ -8,6 +8,8 @@ import { RideSummary } from "../../components/RideSummary";
 import { useFormat } from "../../i18n/useFormat";
 import { setDriverOnline, shareDriverLocation, switchDriver } from "../../managers/driverManager";
 import { acceptRide, completeRide, releaseRide, reportBreakdown, startTrip } from "../../managers/rideManager";
+import { councilAccount } from "../../data/councilShare";
+import { useCouncilStore } from "../../stores/councilStore";
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
 import type { Driver, Ride } from "../../types";
@@ -22,6 +24,9 @@ export function DriverPage() {
   const driver = drivers.find((d) => d.id === currentDriverId) ?? drivers[0];
   const ride = activeRideOf(driver.id, rides);
   const requests = rides.filter((r) => r.status === "requested");
+  // A driver switched off for unpaid council share sees no requests and cannot go online.
+  const council = useCouncilStore();
+  const blocked = councilAccount(driver.id, rides, council.payments, council.settings).blocked;
 
   return (
     <MapScreen
@@ -43,12 +48,13 @@ export function DriverPage() {
             <button
               type="button"
               onClick={() => setDriverOnline(driver.id, !driver.isOnline)}
-              className={driver.isOnline ? "btn-quiet" : "btn-primary"}
+              disabled={blocked && !driver.isOnline}
+              className={`${driver.isOnline ? "btn-quiet" : "btn-primary"} disabled:opacity-50`}
             >
               {t(driver.isOnline ? "driver.goOffline" : "driver.goOnline")}
             </button>
           </div>
-          {driver.isOnline && <Requests requests={requests} driverId={driver.id} />}
+          {driver.isOnline && !blocked && <Requests requests={requests} driverId={driver.id} />}
           <CouncilShare key={driver.id} driverId={driver.id} />
           <Today driver={driver} />
           <label className="flex items-center justify-between gap-3 text-sm text-neutral-600">

@@ -58,8 +58,12 @@ export function CouncilPage() {
                   {account.owed > 0 ? t("council.owes", { amount: money(account.owed) }) : t("council.paidUp")}
                 </span>
               </div>
-              {account.overdue > 0 && (
-                <div className="text-sm font-semibold text-rose-800">{t("council.overdue", { amount: money(account.overdue) })}</div>
+              {account.blocked ? (
+                <div className="text-sm font-bold text-rose-800">{t("council.blockedDriver")}</div>
+              ) : (
+                account.overdue > 0 && (
+                  <div className="text-sm font-semibold text-rose-800">{t("council.overdue", { amount: money(account.overdue) })}</div>
+                )
               )}
               <div className="mt-1 text-sm text-neutral-600">
                 {t("council.account", { fares: money(account.fares), share: money(account.share), paid: money(account.paid) })}
@@ -98,10 +102,6 @@ export function CouncilPage() {
                 {isRepeat(payment, payments) && (
                   <div className="text-sm font-semibold text-rose-800">{t("council.repeat")}</div>
                 )}
-                <details className="mt-2">
-                  <summary className="cursor-pointer text-sm font-bold text-brand-dark">{t("council.showScreenshot")}</summary>
-                  <img src={payment.screenshot} alt={t("council.screenshot")} className="mt-2 max-h-96 rounded-xl border border-neutral-200" />
-                </details>
                 <div className="mt-3 flex gap-2">
                   {payment.status !== "confirmed" && (
                     <button type="button" onClick={() => confirmCouncilPayment(payment.id)} className="btn-primary flex-1">

@@ -8,7 +8,16 @@ import type { CouncilPayment, CouncilSettings, Ride } from "../types";
 /** The starting settings. The riel rate is a placeholder for staff to set. */
 export const SEED_COUNCIL_SETTINGS: CouncilSettings = { sharePercent: 10, khrPerUsd: 4000 };
 
-const toCents = (amount: number) => Math.round(amount * 100) / 100;
+/**
+ * A day's share is due that same day. A driver who has still not paid it two days later
+ * (the day itself and the day after have both gone by) is blocked until they pay.
+ */
+export const DAYS_UNPAID_BEFORE_BLOCK = 2;
+
+/** The hour of the evening (24-hour clock) when a driver who has not paid that day is reminded. */
+export const REMINDER_HOUR = 21;
+
+const toCents =(amount: number) => Math.round(amount * 100) / 100;
 
 /** The start of the local day a time falls on. */
 function startOfDay(time: Date): Date {
@@ -39,6 +48,8 @@ export interface CouncilAccount {
   owed: number;
   /** The part of `owed` that is from before today. */
   overdue: number;
+  /** True when a day's share is still unpaid two days later. A blocked driver cannot take rides. */
+  blocked: boolean;
   /** ISO time of the driver's latest payment that counts. */
   lastPaidAt?: string;
 }
@@ -57,7 +68,11 @@ export function councilAccount(
   const mine = payments.filter((payment) => payment.driverId === driverId && counts(payment));
 
   const fares = sum(completed.map((ride) => ride.fare));
-  const faresBeforeToday = sum(completed.filter((ride) => new Date(finishedAt(ride)).getTime() < today).map((r) => r.fare));
+  const faresBefore = (time: number) =>
+    sum(completed.filter((ride) => new Date(finishedAt(ride)).getTime() < time).map((ride) => ride.fare));
+  const faresBeforeToday = faresBefore(today);
+  const blockFrom = new Date(today);
+  blockFrom.setDate(blockFrom.getDate() - (DAYS_UNPAID_BEFORE_BLOCK - 1));
   const paid = sum(mine.map((payment) => payment.amountUsd));
 
   return {
@@ -66,6 +81,7 @@ export function councilAccount(
     paid,
     owed: Math.max(0, toCents(share(fares) - paid)),
     overdue: Math.max(0, toCents(share(faresBeforeToday) - paid)),
+    blocked: share(faresBefore(blockFrom.getTime())) > paid,
     lastPaidAt: mine.map((payment) => payment.sentAt).sort().at(-1)
   };
 }

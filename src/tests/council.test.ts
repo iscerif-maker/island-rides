@@ -2,12 +2,15 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { councilAccount, councilMonths, isRepeat } from "../data/councilShare";
 import {
   confirmCouncilPayment,
+  isDriverBlocked,
   rejectCouncilPayment,
   saveCouncilSettings,
   sendCouncilPayment
 } from "../managers/councilManager";
-import { resetDemoData } from "../managers/rideManager";
+import { setDriverOnline } from "../managers/driverManager";
+import { acceptRide, resetDemoData } from "../managers/rideManager";
 import { useCouncilStore } from "../stores/councilStore";
+import { useDriversStore } from "../stores/driversStore";
 import { useRidesStore } from "../stores/ridesStore";
 import type { Ride } from "../types";
 import { readReceiptText } from "../utils/receiptText";
@@ -36,7 +39,7 @@ function completedRide(id: string, fare: number, completedAt: string, driverId =
   };
 }
 
-const screenshot = "data:image/jpeg;base64,AAAA";
+const khqrImage = "data:image/jpeg;base64,AAAA";
 const account = () => {
   const { payments, settings } = useCouncilStore.getState();
   return councilAccount(DRIVER, useRidesStore.getState().rides, payments, settings, NOW);
@@ -65,18 +68,18 @@ describe("what a driver owes the council", () => {
   });
 
   test("a payment lowers what is owed, oldest days first", () => {
-    expect(sendCouncilPayment(DRIVER, { amount: 2, currency: "USD", screenshot })).toBeNull();
+    expect(sendCouncilPayment(DRIVER, { amount: 2, currency: "USD" })).toBeNull();
     expect(account()).toMatchObject({ paid: 2, owed: 1, overdue: 0 });
     expect(account().lastPaidAt).toBe(payments()[0].sentAt);
   });
 
   test("paying more than the share never shows a negative amount owed", () => {
-    sendCouncilPayment(DRIVER, { amount: 10, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 10, currency: "USD" });
     expect(account()).toMatchObject({ owed: 0, overdue: 0 });
   });
 
   test("a riel payment counts in dollars at the rate in the settings", () => {
-    sendCouncilPayment(DRIVER, { amount: 8000, currency: "KHR", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 8000, currency: "KHR" });
     expect(payments()[0]).toMatchObject({ amount: 8000, currency: "KHR", amountUsd: 2 });
     expect(account().owed).toBe(1);
   });
@@ -87,39 +90,84 @@ describe("what a driver owes the council", () => {
   });
 });
 
+describe("a driver who does not pay is switched off after two days", () => {
+  const TWO_DAYS_AGO = new Date(2026, 11, 29, 10, 0).toISOString();
+  const withOldRide = () =>
+    useRidesStore.setState({ rides: [...useRidesStore.getState().rides, completedRide("RIDE-9", 30, TWO_DAYS_AGO)] });
+
+  test("unpaid share from today or yesterday does not block the driver", () => {
+    expect(account().blocked).toBe(false);
+    expect(isDriverBlocked(DRIVER, NOW)).toBe(false);
+  });
+
+  test("a day's share still unpaid two days later blocks the driver", () => {
+    withOldRide();
+    expect(account().blocked).toBe(true);
+    expect(isDriverBlocked(DRIVER, NOW)).toBe(true);
+    expect(isDriverBlocked("drv-2", NOW)).toBe(false);
+  });
+
+  test("paying the old share switches the driver back on, even with newer share still owed", () => {
+    withOldRide();
+    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD" });
+    expect(account()).toMatchObject({ blocked: false, owed: 3 });
+  });
+
+  test("a rejected payment does not switch the driver back on", () => {
+    withOldRide();
+    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD" });
+    rejectCouncilPayment("PAY-1");
+    expect(account().blocked).toBe(true);
+  });
+
+  test("a blocked driver cannot go online or accept a ride, and can again after paying", () => {
+    // These two rules use the real clock, so the old ride is dated from it.
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+    const request: Ride = { ...completedRide("RIDE-8", 5, TODAY), status: "requested", driverId: undefined, completedAt: undefined };
+    useRidesStore.setState({ rides: [completedRide("RIDE-9", 30, threeDaysAgo), request] });
+    useDriversStore.getState().patch(DRIVER, { isOnline: false });
+    expect(setDriverOnline(DRIVER, true)).toBe(false);
+    useDriversStore.getState().patch(DRIVER, { isOnline: true });
+    expect(acceptRide("RIDE-8", DRIVER)).toBe(false);
+
+    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD" });
+    expect(setDriverOnline(DRIVER, true)).toBe(true);
+    expect(acceptRide("RIDE-8", DRIVER)).toBe(true);
+  });
+});
+
 describe("sending and checking payments", () => {
-  test("a payment needs a screenshot and an amount above zero", () => {
-    expect(sendCouncilPayment(DRIVER, { amount: 2, currency: "USD", screenshot: undefined })).toBe("screenshot");
-    expect(sendCouncilPayment(DRIVER, { amount: 0, currency: "USD", screenshot })).toBe("amount");
-    expect(sendCouncilPayment(DRIVER, { amount: Number.NaN, currency: "USD", screenshot })).toBe("amount");
+  test("a payment needs an amount above zero", () => {
+    expect(sendCouncilPayment(DRIVER, { amount: 0, currency: "USD" })).toBe("amount");
+    expect(sendCouncilPayment(DRIVER, { amount: Number.NaN, currency: "USD" })).toBe("amount");
     expect(payments()).toHaveLength(0);
   });
 
   test("a new payment waits for staff, newest first, with its details", () => {
-    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", screenshot });
-    sendCouncilPayment(DRIVER, { amount: 2, currency: "USD", screenshot, reference: " 123456 ", dateOnReceipt: "31/12/2026" });
+    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD" });
+    sendCouncilPayment(DRIVER, { amount: 2, currency: "USD", reference: " 123456 ", dateOnReceipt: "31/12/2026" });
     expect(payments().map((p) => p.id)).toEqual(["PAY-2", "PAY-1"]);
     expect(payments()[0]).toMatchObject({ status: "sent", reference: "123456", dateOnReceipt: "31/12/2026", driverId: DRIVER });
   });
 
   test("staff confirm a payment and it still counts", () => {
-    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD" });
     confirmCouncilPayment("PAY-1");
     expect(payments()[0].status).toBe("confirmed");
     expect(account().owed).toBe(0);
   });
 
   test("a rejected payment is kept but no longer counts", () => {
-    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 3, currency: "USD" });
     rejectCouncilPayment("PAY-1");
     expect(payments()).toHaveLength(1);
     expect(account()).toMatchObject({ paid: 0, owed: 3, lastPaidAt: undefined });
   });
 
   test("a reference used twice is flagged as a repeat, unless the other one was rejected", () => {
-    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", screenshot, reference: "ABC123" });
-    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", screenshot, reference: "ABC123" });
-    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", reference: "ABC123" });
+    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", reference: "ABC123" });
+    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD" });
     const [noReference, second, first] = payments();
     expect(isRepeat(second, payments())).toBe(true);
     expect(isRepeat(first, payments())).toBe(true);
@@ -138,12 +186,12 @@ describe("council settings", () => {
   });
 
   test("the council's KHQR picture is saved with the settings", () => {
-    expect(saveCouncilSettings({ sharePercent: 10, khrPerUsd: 4100, khqrImage: screenshot })).toBeNull();
-    expect(useCouncilStore.getState().settings).toEqual({ sharePercent: 10, khrPerUsd: 4100, khqrImage: screenshot });
+    expect(saveCouncilSettings({ sharePercent: 10, khrPerUsd: 4100, khqrImage })).toBeNull();
+    expect(useCouncilStore.getState().settings).toEqual({ sharePercent: 10, khrPerUsd: 4100, khqrImage });
   });
 
   test("resetting the demo data removes payments and puts the settings back", () => {
-    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 1, currency: "USD" });
     saveCouncilSettings({ sharePercent: 15, khrPerUsd: 4100 });
     resetDemoData();
     expect(payments()).toHaveLength(0);
@@ -154,8 +202,8 @@ describe("council settings", () => {
 describe("month by month", () => {
   test("fares, share and money received are totalled per month, newest first", () => {
     useRidesStore.setState({ rides: [...useRidesStore.getState().rides, completedRide("RIDE-5", 40, NOVEMBER)] });
-    sendCouncilPayment(DRIVER, { amount: 2.5, currency: "USD", screenshot });
-    sendCouncilPayment("drv-2", { amount: 5, currency: "USD", screenshot });
+    sendCouncilPayment(DRIVER, { amount: 2.5, currency: "USD" });
+    sendCouncilPayment("drv-2", { amount: 5, currency: "USD" });
     rejectCouncilPayment("PAY-2");
     const { payments: all, settings } = useCouncilStore.getState();
     const months = councilMonths(useRidesStore.getState().rides, all, settings);

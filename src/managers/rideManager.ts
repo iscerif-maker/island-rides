@@ -3,6 +3,7 @@ import { SEED_FARES } from "../data/fares";
 import { MAX_PASSENGERS, SEED_ZONES } from "../data/zones";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
 import { useCouncilStore } from "../stores/councilStore";
+import { isDriverBlocked } from "./councilManager";
 import { useDriversStore } from "../stores/driversStore";
 import { useFaresStore } from "../stores/faresStore";
 import { nextId } from "../stores/nextId";
@@ -110,7 +111,8 @@ export function rateRide(rideId: string, stars: number, review?: string): boolea
 export function acceptRide(rideId: string, driverId: string): boolean {
   const driver = useDriversStore.getState().drivers.find((d) => d.id === driverId);
   const { rides, patch } = useRidesStore.getState();
-  if (!driver?.isOnline || getRide(rideId).status !== "requested" || activeRideOf(driverId, rides)) return false;
+  if (!driver?.isOnline || isDriverBlocked(driverId)) return false;
+  if (getRide(rideId).status !== "requested" || activeRideOf(driverId, rides)) return false;
   patch(rideId, { status: "driver_on_the_way", driverId });
   return true;
 }
