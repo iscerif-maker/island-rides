@@ -55,7 +55,13 @@
     "label": "Map of Koh Rong",
     "pickup": "Pickup",
     "dropoff": "Destination",
-    "tukTuk": "Tuk tuk"
+    "tukTuk": "Tuk tuk",
+    "me": "Your location",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "locate": "Show my location",
+    "layers": "Map layers",
+    "zones": "Zones"
   },
   "common": {
     "pickup": "Pickup",
@@ -128,7 +134,14 @@
   },
   "places": {
     "title": "Places",
-    "howTo": "Tap the spot on the map, type the name, then add it. Riders find it by name.",
+    "howTo": "Tap the spot on the map, type the name, pick its kind, then add it. Riders find it by name.",
+    "kindLabel": "Kind of place",
+    "kind": {
+      "place": "Place",
+      "attraction": "Attraction",
+      "restaurant": "Restaurant",
+      "bar": "Bar"
+    },
     "name": "Business or place name",
     "add": "Add",
     "newPoint": "New place",

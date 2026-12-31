@@ -20,7 +20,15 @@ export const usePlacesStore = create<PlacesState>()(
         set((s) => ({ places: [...s.places, { ...place, id: nextId("place-", s.places.map((p) => p.id)) }] })),
       remove: (placeId) => set((s) => ({ places: s.places.filter((p) => p.id !== placeId) }))
     }),
-    { name: "island-rides.places.v1" }
+    {
+      name: "island-rides.places.v1",
+      version: 1,
+      // Places saved before they had a kind keep everything else and become plain places.
+      migrate: (saved) => {
+        const { places } = saved as { places: (Omit<Place, "kind"> & Partial<Pick<Place, "kind">>)[] };
+        return { places: places.map((place) => ({ ...place, kind: place.kind ?? "place" })) };
+      }
+    }
   )
 );
 syncAcrossTabs(usePlacesStore);

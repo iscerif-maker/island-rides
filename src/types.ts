@@ -26,10 +26,15 @@ export interface RideStop {
 }
 
 /** A business or landmark riders can search for by name. Admins keep the list. */
+/** The kinds of place. Each kind is its own layer on the map, which can be shown or hidden. */
+export const PLACE_KINDS = ["place", "attraction", "restaurant", "bar"] as const;
+export type PlaceKind = (typeof PLACE_KINDS)[number];
+
 export interface Place {
   id: string;
   name: string;
   coords: Coords;
+  kind: PlaceKind;
 }
 
 export interface RiderProfile {

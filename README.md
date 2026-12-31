@@ -24,8 +24,8 @@ Other commands: `bun run typecheck`, `bun test`, `bun run build`.
 - **Rider**: search a place by name or tap the map for pickup and destination, see the fixed fare, book, follow the ride, rate it.
 - **Driver**: go online, accept a request, start the trip, finish it. Can give a ride back or report a breakdown.
 - **Admin**: seven tabs. Rides, Drivers, Council, Fares (the price table), Zones (tap the map, name it, set its radius), Places (tap the map, type the name, add) and Reports.
-- **Council share**: 10% of every completed fare goes to the island's council. A driver sees what they owe, pays the council's KHQR in their own bank app, and sends a screenshot. The app reads the amount, reference and date from the screenshot on the phone itself (Tesseract.js plus fixed rules in `src/utils/receiptText.ts`; no server, no AI). Staff see who has paid, who owes, each payment with its screenshot, and totals month by month in the Council tab, where they also set the share, the riel rate and the council's KHQR picture. The reading rules have only been tried on a made-up screenshot.
-- **Offline and home screen**: the built app is saved on the phone when first opened and then opens with no connection; fonts, map tiles and the screenshot reader are saved the first time they are used. The start screen has an "Add to home screen" button.
+- **Council share**: 10% of every completed fare goes to the island's council. A driver sees what they owe, pays the council's KHQR in their own bank app, and picks the screenshot. The app reads the amount, reference and date from the screenshot on the phone itself (Tesseract.js plus fixed rules in `src/utils/receiptText.ts`; no server, no AI) and does not keep the picture. A driver whose share is still unpaid two days later is switched off until they pay. Staff see who has paid, who owes, each payment, and totals month by month in the Council tab, where they also set the share, the riel rate and the council's KHQR picture. The reading rules have only been tried on a made-up screenshot.
+- **Offline and home screen**: the built app is saved on the phone when first opened and then opens with no connection; fonts and the screenshot reader are saved the first time they are used. The start screen has an "Add to home screen" button.
 - **Payment**: none in the app. The rider pays the driver directly, in cash or with the driver's own KHQR.
 - **Reports**: a rider or driver can report a problem with a ride. Staff read new reports in admin, deal with them by hand, and archive them. Archived reports are kept.
 - **Long lists**: rides, places and reports show 20 at a time with a "Show more" button, the same shape as a database's "next page".
@@ -63,7 +63,11 @@ The Khmer text was written by an AI and needs checking by a native speaker.
 
 ## Map
 
-The map is OpenStreetMap data served by [OpenFreeMap](https://openfreemap.org) and drawn with MapLibre. It needs no key. Map data © OpenStreetMap contributors.
+The app draws its own map of Koh Rong as an SVG (`src/components/RideMap.tsx`), so nothing is downloaded and it works with no connection. Dragging, pinching and zooming are D3's zoom behaviour. The drawing is in layers that the layers button shows or hides: zones, and one layer per kind of place (place, attraction, restaurant, bar). The coast outline (`src/data/kohRong.json`) is © OpenStreetMap contributors; `src/data/islandDrawing.ts` turns map coordinates into points on the drawing. The drawing has no roads or buildings.
+
+## Google
+
+Google sign-in runs through the Firebase project `qr-tour-booking` (`firebase.json`, `src/firebase.ts`). Always pass `--project qr-tour-booking` to the Firebase CLI. Signing in does not yet decide who is a rider, driver or admin, and the data is still kept on each phone.
 
 ## Home screen app
 

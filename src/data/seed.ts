@@ -23,13 +23,13 @@ export const SEED_RIDER: RiderProfile = { name: "Alex Traveler", phone: "+855 96
  * Bella Vista's point is from its Google Maps page. The others are from OpenStreetMap.
  */
 export const SEED_PLACES: Place[] = [
-  { id: "place-0", name: "Bella Vista", coords: { lat: 10.6662866, lng: 103.273088 } },
-  { id: "place-1", name: "Koh Touch Pier", coords: { lat: 10.6656309, lng: 103.2744234 } },
-  { id: "place-2", name: "Police Beach", coords: { lat: 10.6600844, lng: 103.2725988 } },
-  { id: "place-3", name: "Long Set Beach (4K Beach)", coords: { lat: 10.67973, lng: 103.2817709 } },
-  { id: "place-4", name: "Coconut Beach", coords: { lat: 10.7050845, lng: 103.3132485 } },
-  { id: "place-5", name: "Sok San Village", coords: { lat: 10.708376, lng: 103.2300718 } },
-  { id: "place-6", name: "Prek Svay Primary School", coords: { lat: 10.7617187, lng: 103.2475865 } }
+  { id: "place-0", name: "Bella Vista", kind: "place", coords: { lat: 10.6662866, lng: 103.273088 } },
+  { id: "place-1", name: "Koh Touch Pier", kind: "place", coords: { lat: 10.6656309, lng: 103.2744234 } },
+  { id: "place-2", name: "Police Beach", kind: "attraction", coords: { lat: 10.6600844, lng: 103.2725988 } },
+  { id: "place-3", name: "Long Set Beach (4K Beach)", kind: "attraction", coords: { lat: 10.67973, lng: 103.2817709 } },
+  { id: "place-4", name: "Coconut Beach", kind: "attraction", coords: { lat: 10.7050845, lng: 103.3132485 } },
+  { id: "place-5", name: "Sok San Village", kind: "place", coords: { lat: 10.708376, lng: 103.2300718 } },
+  { id: "place-6", name: "Prek Svay Primary School", kind: "place", coords: { lat: 10.7617187, lng: 103.2475865 } }
 ];
 
 export const SEED_DRIVERS: Driver[] = [

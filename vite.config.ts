@@ -42,10 +42,9 @@ export default defineConfig({
         // The whole app is saved on the phone when it is first opened, so it opens with no connection.
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
         // Things that come from other sites are saved the first time they are used:
-        // the fonts, the map, and the reader for payment screenshots.
+        // the fonts and the reader for payment screenshots. The map is drawn by the app itself.
         runtimeCaching: [
           savedOnFirstUse(/^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i, "fonts", 30),
-          savedOnFirstUse(/^https:\/\/tiles\.openfreemap\.org\/.*/i, "map", 2000, 30),
           savedOnFirstUse(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(tesseract\.js|@tesseract\.js-data)[^/]*\/.*/i, "screenshot-reader", 10)
         ]
       },

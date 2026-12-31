@@ -1,5 +1,5 @@
 import { usePlacesStore } from "../stores/placesStore";
-import type { Coords, Place } from "../types";
+import type { Coords, Place, PlaceKind } from "../types";
 
 /**
  * The rules for the list of places riders can search.
@@ -10,11 +10,14 @@ import type { Coords, Place } from "../types";
 
 export type PlaceProblem = "name" | "point";
 
-/** Adds a place from a name and a point tapped on the map. Returns what is missing, or `null` when added. */
-export function addPlace(name: string, coords: Coords | undefined): PlaceProblem | null {
+/**
+ * Adds a place from a name, a point tapped on the map and its kind (its layer on the map).
+ * Returns what is missing, or `null` when added.
+ */
+export function addPlace(name: string, coords: Coords | undefined, kind: PlaceKind = "place"): PlaceProblem | null {
   if (!coords) return "point";
   if (!name.trim()) return "name";
-  usePlacesStore.getState().add({ name: name.trim(), coords });
+  usePlacesStore.getState().add({ name: name.trim(), coords, kind });
   return null;
 }
 
