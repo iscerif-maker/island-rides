@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Flag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { sendReport } from "../managers/reportManager";
-import type { Report } from "../stores/reportsStore";
+import type { Report } from "../types";
 
 /** Lets a rider or a driver tell staff about a problem with a ride. Staff read reports by hand. */
 export function ReportProblem({ rideId, by }: { rideId: string; by: Report["by"] }) {

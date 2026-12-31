@@ -13,8 +13,9 @@ import {
   isOnDrawing,
   toDrawing
 } from "../data/islandDrawing";
+import { usePlacesStore } from "../stores/placesStore";
 import { useZonesStore } from "../stores/zonesStore";
-import { type Coords, PLACE_KINDS, type PlaceKind, type Zone } from "../types";
+import { type Coords, PLACE_KINDS, type Place, type PlaceKind, type Zone } from "../types";
 
 const BRAND = "#0f766e";
 const KIND_COLOUR: Record<PlaceKind, string> = {
@@ -45,14 +46,15 @@ const MAX_SCALE = scaleFor(3000);
 const REACH = 14;
 
 type ZoneShape = Pick<Zone, "id" | "centre" | "radiusMetres"> & { name?: string };
-type MapPlace = { id: string; coords: Coords; name: string; kind?: PlaceKind; isNew?: boolean };
 
 interface RideMapProps {
   pickup?: Coords;
   dropoff?: Coords;
   tukTuks?: { id: string; coords: Coords; mine?: boolean }[];
-  /** Named places to show as dots with their names. The one marked `isNew` is drawn as a pin. */
-  places?: MapPlace[];
+  /** A place or zone staff are adding or moving, not saved yet. It is drawn as a named pin. */
+  newPin?: { name: string; coords: Coords };
+  /** When given, a tap on a saved place calls this with the place; otherwise the tap only names it. */
+  onPickPlace?: (place: Place) => void;
   /** The zones to shade. Left out, the saved zones are shown; the zones screen gives its unsaved changes. */
   zones?: ZoneShape[];
   /** When given, a tap on the map calls this with the point tapped. */
@@ -69,8 +71,9 @@ interface RideMapProps {
  * kind of place, with the pins and tuk tuks on top. It drags, pinches and zooms like any map,
  * downloads nothing and draws no routes.
  */
-export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onPick, onLocate }: RideMapProps) {
+export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, onPickPlace, onLocate }: RideMapProps) {
   const { t } = useTranslation();
+  const places = usePlacesStore((s) => s.places);
   const savedZones = useZonesStore((s) => s.zones);
   const shownZones = zones ?? savedZones;
 
@@ -84,7 +87,7 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onP
   const [hidden, setHidden] = useState<ReadonlySet<LayerId>>(new Set());
   const [layersOpen, setLayersOpen] = useState(false);
   /** The saved place under the mouse or the last tap; its name shows in a small bubble. */
-  const [named, setNamed] = useState<MapPlace | null>(null);
+  const [named, setNamed] = useState<Place | null>(null);
 
   // Dragging, pinching and the mouse wheel are D3's zoom behaviour; this component only draws.
   useEffect(() => {
@@ -178,10 +181,10 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onP
   }, [me, show]);
 
   const onScreen = (coords: Coords) => view.apply(toDrawing(coords));
-  const visiblePlaces = places.filter((place) => !place.isNew && !hidden.has(place.kind ?? "place"));
+  const visiblePlaces = places.filter((place) => !hidden.has(place.kind));
 
   /** The saved place whose dot is under, or a finger's width from, a point on the screen, if any. */
-  const placeAt = (event: { clientX: number; clientY: number }): { point: DrawingPoint; place: MapPlace | null } => {
+  const placeAt = (event: { clientX: number; clientY: number }): { point: DrawingPoint; place: Place | null } => {
     const frame = svgRef.current?.getBoundingClientRect();
     const point: DrawingPoint = [event.clientX - (frame?.left ?? 0), event.clientY - (frame?.top ?? 0)];
     const place =
@@ -217,10 +220,12 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onP
           if (event.pointerType === "mouse") setNamed(placeAt(event).place);
         }}
         onClick={(event) => {
-          // A tap on a saved place names it (a phone has no hover); a tap anywhere else picks that point.
+          // A tap on a saved place names it (a phone has no hover) and, on the booking screen,
+          // chooses it; a tap anywhere else picks that point.
           const { point, place } = placeAt(event);
-          setNamed(place);
-          if (!place) onPick?.(fromDrawing(view.invert(point)));
+          setNamed(onPickPlace ? null : place);
+          if (place) onPickPlace?.(place);
+          else onPick?.(fromDrawing(view.invert(point)));
         }}
       >
         <g transform={view.toString()}>
@@ -270,7 +275,7 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onP
         {PLACE_KINDS.filter((kind) => !hidden.has(kind)).map((kind) => (
           <g key={kind} id={`layer-${kind}`} className="pointer-events-none">
             {visiblePlaces
-              .filter((place) => (place.kind ?? "place") === kind)
+              .filter((place) => place.kind === kind)
               .map((place) => {
                 const [x, y] = onScreen(place.coords);
                 return (
@@ -312,13 +317,11 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onP
           <span className="mb-2.5 block whitespace-nowrap rounded-full bg-white px-3 py-1 text-sm font-bold text-neutral-900 shadow-md">{named.name}</span>
         </Marker>
       )}
-      {places
-        .filter((place) => place.isNew)
-        .map((place) => (
-          <Marker key={place.id} at={onScreen(place.coords)} anchor="bottom">
-            <Pin label={place.name} colour="bg-neutral-900" round />
-          </Marker>
-        ))}
+      {newPin && (
+        <Marker at={onScreen(newPin.coords)} anchor="bottom">
+          <Pin label={newPin.name} colour="bg-neutral-900" round />
+        </Marker>
+      )}
       {pickup && (
         <Marker at={onScreen(pickup)} anchor="bottom">
           <Pin label={t("map.pickup")} colour="bg-brand" round />

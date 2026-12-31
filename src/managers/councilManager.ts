@@ -35,7 +35,7 @@ export function sendCouncilPayment(driverId: string, draft: PaymentDraft): Payme
   return null;
 }
 
-/** Staff have checked the screenshot and the money is there. */
+/** Staff have checked the council's bank account and the money is there. */
 export function confirmCouncilPayment(paymentId: string) {
   useCouncilStore.getState().setStatus(paymentId, "confirmed");
 }

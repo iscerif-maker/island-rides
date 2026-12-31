@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { driverToday } from "../../data/councilShare";
 import { useFormat } from "../../i18n/useFormat";
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
@@ -23,6 +24,7 @@ export function DriversPage() {
       <ul className="space-y-2">
         {drivers.map((driver) => {
           const ride = activeRideOf(driver.id, rides);
+          const today = driverToday(driver.id, rides);
           return (
             <li key={driver.id} className="rounded-2xl bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-2">
@@ -37,7 +39,7 @@ export function DriversPage() {
                 {driver.vehicle} · {driver.phone}
               </div>
               <div className="text-sm text-neutral-600">
-                {t("driver.ridesToday")}: {driver.ridesToday} · {money(driver.earnedToday)}
+                {t("driver.ridesToday")}: {today.rides} · {money(today.earned)}
               </div>
             </li>
           );

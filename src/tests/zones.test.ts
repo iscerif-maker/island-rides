@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { SEED_ZONES, zoneIn, zoneOutline } from "../data/zones";
+import { SEED_ZONES, zoneIn } from "../data/zones";
 import en from "../i18n/locales/en.json";
 import km from "../i18n/locales/km.json";
 import { fareBetween, setFare } from "../managers/fareManager";
@@ -28,11 +28,6 @@ describe("which zone a pin is in", () => {
 
   test("a pin out at sea is in no zone", () => {
     expect(zoneAt(atSea)).toBeNull();
-  });
-
-  test("a zone's outline is a closed ring", () => {
-    const ring = zoneOutline(SEED_ZONES[0]);
-    expect(ring[0]).toEqual(ring[ring.length - 1]);
   });
 });
 

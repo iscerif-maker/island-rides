@@ -81,6 +81,7 @@ export function BookRidePage() {
           dropoff={dropoff}
           tukTuks={drivers.filter((d) => d.isOnline).map((d) => ({ id: d.id, coords: d.location }))}
           onPick={(coords) => setPin(field, coords)}
+          onPickPlace={(place) => setPin(field, place.coords, place.name)}
           onLocate={startFromMyLocation}
         />
       }
@@ -199,7 +200,6 @@ export function BookRidePage() {
             aria-label={t("book.notePlaceholder")}
             className="field"
           />
-
 
           {!hasDetails && <p className="text-sm text-neutral-600">{t("book.detailsNeeded")}</p>}
           {askDetails && (

@@ -24,7 +24,7 @@ const TABS: Record<Role, Tab[]> = {
   ]
 };
 
-/** The frame around one role's pages: a slim top bar, the page, and (for riders) a tab bar. */
+/** The frame around one role's pages: a slim top bar, the page, and (for riders and admins) a tab bar. */
 export function AppLayout({ role }: { role: Role }) {
   const { t } = useTranslation();
 

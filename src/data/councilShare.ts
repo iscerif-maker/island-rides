@@ -1,4 +1,5 @@
 import type { CouncilPayment, CouncilSettings, Ride } from "../types";
+import { toCents } from "./money";
 
 /**
  * The council's share: a part of every completed fare goes to the island's council.
@@ -17,8 +18,6 @@ export const DAYS_UNPAID_BEFORE_BLOCK = 2;
 /** The hour of the evening (24-hour clock) when a driver who has not paid that day is reminded. */
 export const REMINDER_HOUR = 21;
 
-const toCents =(amount: number) => Math.round(amount * 100) / 100;
-
 /** The start of the local day a time falls on. */
 function startOfDay(time: Date): Date {
   return new Date(time.getFullYear(), time.getMonth(), time.getDate());
@@ -36,6 +35,15 @@ const finishedAt = (ride: Ride) => ride.completedAt ?? ride.createdAt;
 const isCompleted = (ride: Ride) => ride.status === "completed";
 const counts = (payment: CouncilPayment) => payment.status !== "rejected";
 const sum = (amounts: number[]) => toCents(amounts.reduce((total, amount) => total + amount, 0));
+
+/** A driver's day so far: the rides they finished today and the fares riders paid them for those. */
+export function driverToday(driverId: string, rides: Ride[], now = new Date()): { rides: number; earned: number } {
+  const today = startOfDay(now).getTime();
+  const finished = rides.filter(
+    (ride) => ride.driverId === driverId && isCompleted(ride) && new Date(finishedAt(ride)).getTime() >= today
+  );
+  return { rides: finished.length, earned: sum(finished.map((ride) => ride.fare)) };
+}
 
 export interface CouncilAccount {
   /** Fares of the driver's completed rides. */

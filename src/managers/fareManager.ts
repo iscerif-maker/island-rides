@@ -1,4 +1,5 @@
 import { fareIn, fareKey } from "../data/fares";
+import { toCents } from "../data/money";
 import { useFaresStore } from "../stores/faresStore";
 
 /** The rules for the price list. */
@@ -15,6 +16,6 @@ export function fareBetween(pickupZoneId: string, dropoffZoneId: string): number
  */
 export function setFare(a: string, b: string, price: number | null): boolean {
   if (price !== null && (!Number.isFinite(price) || price < 0)) return false;
-  useFaresStore.getState().set(fareKey(a, b), price === null ? null : Math.round(price * 100) / 100);
+  useFaresStore.getState().set(fareKey(a, b), price === null ? null : toCents(price));
   return true;
 }

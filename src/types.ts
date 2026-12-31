@@ -25,11 +25,11 @@ export interface RideStop {
   zoneName: string;
 }
 
-/** A business or landmark riders can search for by name. Admins keep the list. */
 /** The kinds of place. Each kind is its own layer on the map, which can be shown or hidden. */
 export const PLACE_KINDS = ["place", "attraction", "restaurant", "bar"] as const;
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 
+/** A business or landmark riders can search for by name. Admins keep the list. */
 export interface Place {
   id: string;
   name: string;
@@ -49,9 +49,18 @@ export interface Driver {
   vehicle: string;
   isOnline: boolean;
   location: Coords;
-  ridesToday: number;
-  /** Fares the driver was paid directly by riders today. */
-  earnedToday: number;
+}
+
+/** A problem a rider or driver reports about a ride. Staff deal with it by hand. */
+export interface Report {
+  id: string;
+  rideId: string;
+  by: "rider" | "driver";
+  text: string;
+  /** ISO time. */
+  createdAt: string;
+  /** True once staff have dealt with it. */
+  archived: boolean;
 }
 
 export type Currency = "USD" | "KHR";

@@ -1,4 +1,5 @@
-import { type Report, useReportsStore } from "../stores/reportsStore";
+import { useReportsStore } from "../stores/reportsStore";
+import type { Report } from "../types";
 
 /** A rider or driver tells staff about a problem with a ride. Returns false when there is nothing written. */
 export function sendReport(rideId: string, by: Report["by"], text: string): boolean {

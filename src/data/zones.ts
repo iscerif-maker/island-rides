@@ -51,13 +51,3 @@ export function zoneIn(zones: Zone[], coords: Coords): Zone | null {
   }
   return nearest;
 }
-
-/** The edge of a zone as a ring of [lng, lat] points, for drawing it on the map. */
-export function zoneOutline(zone: Pick<Zone, "centre" | "radiusMetres">, points = 48): [number, number][] {
-  const dLat = zone.radiusMetres / EARTH_RADIUS_METRES / RAD;
-  const dLng = dLat / Math.cos(zone.centre.lat * RAD);
-  return Array.from({ length: points + 1 }, (_, i) => {
-    const angle = (i / points) * 2 * Math.PI;
-    return [zone.centre.lng + dLng * Math.cos(angle), zone.centre.lat + dLat * Math.sin(angle)];
-  });
-}

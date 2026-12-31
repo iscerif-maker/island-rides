@@ -156,11 +156,7 @@ export function completeRide(rideId: string): boolean {
   const driver = useDriversStore.getState().drivers.find((d) => d.id === ride.driverId);
   if (ride.status !== "on_trip" || !driver) return false;
   useRidesStore.getState().patch(rideId, { status: "completed", completedAt: new Date().toISOString() });
-  useDriversStore.getState().patch(driver.id, {
-    location: ride.dropoff.coords,
-    ridesToday: driver.ridesToday + 1,
-    earnedToday: driver.earnedToday + ride.fare
-  });
+  useDriversStore.getState().patch(driver.id, { location: ride.dropoff.coords });
   return true;
 }
 

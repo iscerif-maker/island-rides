@@ -46,10 +46,6 @@ export function ZonesPage() {
   // What the map shows: the saved zones, with the one in the form drawn as it would be if saved.
   const others = zones.filter((zone) => zone.id !== editingId);
   const draft = centre && { id: "draft", centre, radiusMetres: radiusKm * 1000 };
-  const dots = [
-    ...others.map((zone) => ({ id: zone.id, name: zone.name, coords: zone.centre })),
-    ...(centre ? [{ id: "draft", name: name.trim() || t("zones.newZone"), coords: centre, isNew: true }] : [])
-  ];
 
   return (
     <MapScreen
@@ -57,7 +53,7 @@ export function ZonesPage() {
       map={
         <RideMap
           zones={draft ? [...others, draft] : others}
-          places={dots}
+          newPin={centre && { name: name.trim() || t("zones.newZone"), coords: centre }}
           onPick={(coords) => {
             setCentre(coords);
             setProblem(null);

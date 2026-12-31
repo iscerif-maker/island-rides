@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import { driverToday } from "../data/councilShare";
 import { seedZone } from "./helpers";
 import {
   BookingError,
@@ -60,7 +61,7 @@ describe("booking", () => {
 describe("a ride from start to finish", () => {
   test("accept, start, complete: the driver ends at the destination with the fare counted", () => {
     const ride = bookRide(request);
-    const before = driverNow("drv-1");
+    const before = driverToday("drv-1", useRidesStore.getState().rides);
 
     expect(acceptRide(ride.id, "drv-1")).toBe(true);
     expect(rideNow(ride.id)).toMatchObject({ status: "driver_on_the_way", driverId: "drv-1" });
@@ -69,11 +70,9 @@ describe("a ride from start to finish", () => {
     expect(completeRide(ride.id)).toBe(true);
 
     expect(rideNow(ride.id).status).toBe("completed");
-    expect(driverNow("drv-1")).toMatchObject({
-      location: longSet,
-      ridesToday: before.ridesToday + 1,
-      earnedToday: before.earnedToday + 5
-    });
+    expect(driverNow("drv-1").location).toEqual(longSet);
+    const after = driverToday("drv-1", useRidesStore.getState().rides);
+    expect(after).toEqual({ rides: before.rides + 1, earned: before.earned + 5 });
   });
 
   test("steps cannot be skipped", () => {

@@ -33,9 +33,9 @@ export const SEED_PLACES: Place[] = [
 ];
 
 export const SEED_DRIVERS: Driver[] = [
-  { id: "drv-1", name: "Sophat K.", phone: "+855 96 234 5678", vehicle: "Blue tuk tuk · KR-0142", isOnline: true, location: near("koh_touch", 0.004, 0.002), ridesToday: 7, earnedToday: 38 },
-  { id: "drv-2", name: "Vannak P.", phone: "+855 88 765 4321", vehicle: "Red tuk tuk · KR-0087", isOnline: true, location: near("sok_san", -0.004, 0.006), ridesToday: 5, earnedToday: 31 },
-  { id: "drv-3", name: "Dara S.", phone: "+855 12 345 678", vehicle: "Green tuk tuk · KR-0203", isOnline: false, location: near("coconut_beach"), ridesToday: 0, earnedToday: 0 }
+  { id: "drv-1", name: "Sophat K.", phone: "+855 96 234 5678", vehicle: "Blue tuk tuk · KR-0142", isOnline: true, location: near("koh_touch", 0.004, 0.002) },
+  { id: "drv-2", name: "Vannak P.", phone: "+855 88 765 4321", vehicle: "Red tuk tuk · KR-0087", isOnline: true, location: near("sok_san", -0.004, 0.006) },
+  { id: "drv-3", name: "Dara S.", phone: "+855 12 345 678", vehicle: "Green tuk tuk · KR-0203", isOnline: false, location: near("coconut_beach") }
 ];
 
 function pastRide(

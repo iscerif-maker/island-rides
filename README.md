@@ -21,7 +21,7 @@ Other commands: `bun run typecheck`, `bun test`, `bun run build`.
 ## How it works
 
 - **Start screen**: pick rider, driver or admin with a button. This is for development only; there are no accounts yet.
-- **Rider**: search a place by name or tap the map for pickup and destination, see the fixed fare, book, follow the ride, rate it.
+- **Rider**: search a place by name, tap a place on the map, or tap anywhere on the map for pickup and destination; see the fixed fare, book, follow the ride, rate it.
 - **Driver**: go online, accept a request, start the trip, finish it. Can give a ride back or report a breakdown.
 - **Admin**: seven tabs. Rides, Drivers, Council, Fares (the price table), Zones (tap the map, name it, set its radius), Places (tap the map, type the name, add) and Reports.
 - **Council share**: 10% of every completed fare goes to the island's council. A driver sees what they owe, pays the council's KHQR in their own bank app, and picks the screenshot. The app reads the amount, reference and date from the screenshot on the phone itself (Tesseract.js plus fixed rules in `src/utils/receiptText.ts`; no server, no AI) and does not keep the picture. A driver whose share is still unpaid two days later is switched off until they pay. Staff see who has paid, who owes, each payment, and totals month by month in the Council tab, where they also set the share, the riel rate and the council's KHQR picture. The reading rules have only been tried on a made-up screenshot.
@@ -46,14 +46,28 @@ A pin outside every zone cannot be booked yet.
 
 | Folder | What is in it |
 | --- | --- |
-| `src/router.tsx` | Every address in the app: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/drivers`, `/admin/council`, `/admin/fares`, `/admin/zones`, `/admin/places`, `/admin/reports` |
-| `src/features/` | The screens, one folder per role |
-| `src/components/` | Parts shared by screens: the map, the map-and-sheet layout, the ride summary |
-| `src/managers/` | The rules, one file per subject: rides, drivers, riders, zones, fares, places, reports. Screens change data only through these, so a database can replace the browser storage without touching the screens |
-| `src/stores/` | The data, saved in the browser with Zustand |
-| `src/data/` | Starting zones, starting prices and the sample data |
+| `src/router.tsx` | Every address in the app, each after a `#`: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/drivers`, `/admin/council`, `/admin/fares`, `/admin/zones`, `/admin/places`, `/admin/reports` |
+| `src/types.ts` | The shape of every kind of data: zone, place, ride, driver, report, council payment |
+| `src/features/` | The screens, one folder per role: `signIn`, `rider`, `driver`, `admin` |
+| `src/components/` | Parts shared by screens: the map, the map-and-sheet layout, the ride summary, paged lists, the report form |
+| `src/managers/` | The rules, one file per subject: rides, drivers, riders, zones, fares, places, reports, council, account |
+| `src/stores/` | The data, one store per subject, saved in the browser with Zustand |
+| `src/data/` | Sums and starting data that change nothing: zones and distances, prices, the council's share, the island drawing, the samples |
+| `src/utils/` | Reading a payment screenshot, the home-screen install prompt, the new-ride sound |
 | `src/i18n/locales/` | All text, one file per language: `en.json`, `km.json` |
-| `src/tests/` | Tests for zones, fares, ride rules, places, reports and the admin's data |
+| `src/tests/` | Tests for zones, fares, ride rules, places, reports, the council's share, the island drawing and the admin's data |
+
+### How the parts fit
+
+A screen reads data from a store and shows it. To change anything it calls a manager, which checks the rule and then writes to the store. Sums (a fare, what a driver owes, a driver's day so far) are worked out from the stored rides each time by the functions in `src/data/`; they are never stored a second time. When the data moves to a database, only the stores and managers change.
+
+### The council's share, exactly
+
+- The share is a percentage (10 to start) of every completed fare, due the day the ride finishes.
+- What a driver owes is their share so far, less every payment staff have not rejected.
+- A reminder is due at 9 p.m. to a driver who has not paid that day (`REMINDER_HOUR`; nothing sends it yet).
+- A driver is switched off when a day's share is still unpaid two days later, and back on as soon as it is paid.
+- These rules are in `src/data/councilShare.ts`, and `src/tests/council.test.ts` checks each one.
 
 ## Languages
 
@@ -71,6 +85,8 @@ Google sign-in runs through the Firebase project `qr-tour-booking` (`firebase.js
 
 ## Publishing
 
+**Not published yet, and the workflow is switched off on GitHub.** The plan is GitHub Pages from a public repository on a free account, with a custom domain.
+
 `.github/workflows/pages.yml` type-checks, tests, builds and publishes the app to GitHub Pages on every push to `main`, following Vite's guide for GitHub Pages. The build is told the folder the site lives in (`--base`), and everything else follows it. GitHub Pages serves plain files, so the app's addresses sit after a `#` (`/#/rider`, `/#/admin/zones`), using React Router's hash router. The published site is public to anyone with its address.
 
 ## Home screen app
@@ -83,4 +99,7 @@ Installing to the home screen and "Use my location" only work over HTTPS (or on 
 
 - No server and no accounts: everything is saved in the browser of one phone, so a booking on one phone does not reach a driver on another phone.
 - The people and past rides are made-up samples.
+- Signing in with Google does nothing yet; the three role buttons on the start screen are for development.
+- No notifications: the 9 p.m. reminder and the "switched off" message exist only as text.
+- The council's KHQR picture, the prices and most zone sizes are placeholders.
 - A tuk tuk on the map is where its driver last tapped "Share my live location", or where their last ride ended.

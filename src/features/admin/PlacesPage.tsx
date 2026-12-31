@@ -21,14 +21,12 @@ export function PlacesPage() {
   const [kind, setKind] = useState<PlaceKind>("place");
   const [problem, setProblem] = useState<PlaceProblem | null>(null);
 
-  const shown = point ? [...places, { id: "new", name: name.trim() || t("places.newPoint"), coords: point, isNew: true }] : places;
-
   return (
     <MapScreen
       label={t("places.title")}
       map={
         <RideMap
-          places={shown}
+          newPin={point && { name: name.trim() || t("places.newPoint"), coords: point }}
           onPick={(coords) => {
             setPoint(coords);
             setProblem(null);

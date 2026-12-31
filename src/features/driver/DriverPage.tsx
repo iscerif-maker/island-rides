@@ -8,7 +8,7 @@ import { RideSummary } from "../../components/RideSummary";
 import { useFormat } from "../../i18n/useFormat";
 import { setDriverOnline, shareDriverLocation, switchDriver } from "../../managers/driverManager";
 import { acceptRide, completeRide, releaseRide, reportBreakdown, startTrip } from "../../managers/rideManager";
-import { councilAccount } from "../../data/councilShare";
+import { councilAccount, driverToday } from "../../data/councilShare";
 import { useCouncilStore } from "../../stores/councilStore";
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
@@ -56,7 +56,7 @@ export function DriverPage() {
           </div>
           {driver.isOnline && !blocked && <Requests requests={requests} driverId={driver.id} />}
           <CouncilShare key={driver.id} driverId={driver.id} />
-          <Today driver={driver} />
+          <Today driver={driver} rides={rides} />
           <label className="flex items-center justify-between gap-3 text-sm text-neutral-600">
             {t("driver.drivingAs")}
             <select
@@ -78,9 +78,10 @@ export function DriverPage() {
 }
 
 /** The driver's day so far, and a button to put their real position on the map. */
-function Today({ driver }: { driver: Driver }) {
+function Today({ driver, rides }: { driver: Driver; rides: Ride[] }) {
   const { t } = useTranslation();
   const { money } = useFormat();
+  const today = driverToday(driver.id, rides);
   const [locationFailed, setLocationFailed] = useState(false);
 
   const shareLocation = () => {
@@ -98,11 +99,11 @@ function Today({ driver }: { driver: Driver }) {
       <dl className="grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-neutral-100 px-4 py-3">
           <dt className="text-xs text-neutral-600">{t("driver.ridesToday")}</dt>
-          <dd className="text-xl font-extrabold">{driver.ridesToday}</dd>
+          <dd className="text-xl font-extrabold">{today.rides}</dd>
         </div>
         <div className="rounded-2xl bg-neutral-100 px-4 py-3">
           <dt className="text-xs text-neutral-600">{t("driver.earnedToday")}</dt>
-          <dd className="text-xl font-extrabold">{money(driver.earnedToday)}</dd>
+          <dd className="text-xl font-extrabold">{money(today.earned)}</dd>
         </div>
       </dl>
       <button type="button" onClick={shareLocation} className="chip">

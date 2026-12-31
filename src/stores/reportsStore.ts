@@ -1,18 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Report } from "../types";
 import { nextId } from "./nextId";
 import { syncAcrossTabs } from "./syncAcrossTabs";
-
-export interface Report {
-  id: string;
-  rideId: string;
-  by: "rider" | "driver";
-  text: string;
-  /** ISO time. */
-  createdAt: string;
-  /** True once staff have dealt with it. */
-  archived: boolean;
-}
 
 interface ReportsState {
   reports: Report[];
