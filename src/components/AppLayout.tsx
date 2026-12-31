@@ -1,7 +1,8 @@
-import { Banknote, CircleDashed, ClipboardList, Flag, History, Landmark, LogOut, MapPin, Users, type LucideIcon } from "lucide-react";
+import { Banknote, CircleDashed, ClipboardList, Flag, History, Landmark, MapPin, Users, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet } from "react-router";
+import { NavLink, Outlet } from "react-router";
 import type { Role } from "../types";
+import { AppMenu } from "./AppMenu";
 import { LanguageSelect } from "./LanguageSelect";
 
 type Tab = { to: string; key: "ride" | "myRides" | "rides" | "drivers" | "council" | "fares" | "zones" | "places" | "reports"; icon: LucideIcon; end?: boolean };
@@ -37,14 +38,7 @@ export function AppLayout({ role }: { role: Role }) {
         </div>
         <div className="flex items-center gap-2">
           <LanguageSelect />
-          <Link
-            to="/"
-            aria-label={t("nav.switchRole")}
-            title={t("nav.switchRole")}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-neutral-300 text-neutral-700"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-          </Link>
+          <AppMenu />
         </div>
       </header>
 

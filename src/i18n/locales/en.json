@@ -14,8 +14,23 @@
     "zones": "Zones",
     "places": "Places",
     "reports": "Reports",
-    "language": "Language",
-    "switchRole": "Switch role"
+    "language": "Language"
+  },
+  "menu": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "title": "Menu",
+    "about": "About Island Rides",
+    "signOut": "Sign out",
+    "otherApps": "Other Koh Rong apps"
+  },
+  "about": {
+    "back": "Back",
+    "intro": "Island Rides is the way to book a tuk tuk on Koh Rong.",
+    "fares": "Fixed fares. Every ride inside a village, or between two villages, has one set price. You see it before you book.",
+    "pay": "Pay the driver. There is no payment in the app: pay your driver in cash or by scanning their KHQR.",
+    "council": "A share for the island. Part of every fare goes to Koh Rong's council.",
+    "reports": "If something goes wrong, riders and drivers can report a ride from its screen."
   },
   "signIn": {
     "title": "How are you using Island Rides?",

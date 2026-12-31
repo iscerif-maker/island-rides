@@ -44,6 +44,9 @@ export function SignInPage() {
         ))}
         <p className="text-center text-xs text-white/75">{t("signIn.devNote")}</p>
         <InstallButton />
+        <Link to="/about" className="block text-center text-sm font-bold text-white underline">
+          {t("menu.about")}
+        </Link>
       </div>
     </div>
   );

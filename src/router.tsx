@@ -1,5 +1,6 @@
 import { createHashRouter, Navigate } from "react-router";
 import { AppLayout } from "./components/AppLayout";
+import { AboutPage } from "./features/about/AboutPage";
 import { CouncilPage } from "./features/admin/CouncilPage";
 import { DriversPage } from "./features/admin/DriversPage";
 import { FaresPage } from "./features/admin/FaresPage";
@@ -21,6 +22,7 @@ import { SignInPage } from "./features/signIn/SignInPage";
  */
 export const router = createHashRouter([
   { path: "/", element: <SignInPage /> },
+  { path: "/about", element: <AboutPage /> },
   {
     path: "/rider",
     element: <AppLayout role="rider" />,
