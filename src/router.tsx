@@ -1,7 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { AppLayout } from "./components/AppLayout";
-import { AdminPage } from "./features/admin/AdminPage";
+import { DriversPage } from "./features/admin/DriversPage";
+import { FaresPage } from "./features/admin/FaresPage";
 import { PlacesPage } from "./features/admin/PlacesPage";
+import { RidesPage } from "./features/admin/RidesPage";
 import { DriverPage } from "./features/driver/DriverPage";
 import { BookRidePage } from "./features/rider/BookRidePage";
 import { MyRidesPage } from "./features/rider/MyRidesPage";
@@ -25,7 +27,9 @@ export const router = createBrowserRouter([
     path: "/admin",
     element: <AppLayout role="admin" />,
     children: [
-      { index: true, element: <AdminPage /> },
+      { index: true, element: <RidesPage /> },
+      { path: "drivers", element: <DriversPage /> },
+      { path: "fares", element: <FaresPage /> },
       { path: "places", element: <PlacesPage /> }
     ]
   },

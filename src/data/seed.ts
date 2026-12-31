@@ -1,5 +1,6 @@
 import type { Coords, Driver, Place, Ride, RiderProfile } from "../types";
-import { type ZoneId, fareBetween, zoneById } from "./zones";
+import { SEED_FARES, fareIn } from "./fares";
+import { type ZoneId, zoneById } from "./zones";
 
 // Made-up sample people and rides, so the app has something to show on first open.
 
@@ -39,7 +40,7 @@ function pastRide(
   driverId: string,
   rest: Pick<Ride, "passengers" | "createdAt" | "rating">
 ): Ride {
-  const fare = fareBetween(from, to);
+  const fare = fareIn(SEED_FARES, from, to);
   if (fare === null) throw new Error(`Sample ride ${id} is between zones with no price`);
   return {
     id,

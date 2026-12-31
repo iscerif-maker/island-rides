@@ -1,39 +1,25 @@
 import type { Coords } from "../types";
 
 /**
- * The village zones and the price list, in US dollars.
+ * The village zones.
  *
- * EDIT HERE: the prices and the zone sizes below are placeholders.
- * A ride is priced only by the zone of its pickup and the zone of its destination.
- * Nothing is measured on the map's roads.
+ * EDIT HERE: most zone sizes below are placeholders.
+ * A ride is priced only by the zone of its pickup and the zone of its destination
+ * (the prices are in fares.ts and are changed in the app). Nothing is measured on the map's roads.
  *
  * Zone names are in the language files (`zones.<id>`).
  * Zone centres are from OpenStreetMap (© OpenStreetMap contributors).
  */
 export const ZONES = [
-  { id: "koh_touch", centre: { lat: 10.6656309, lng: 103.2744234 }, radiusMetres: 2000, localFare: 3 },
-  { id: "long_set", centre: { lat: 10.67973, lng: 103.2817709 }, radiusMetres: 2000, localFare: 3 },
-  { id: "coconut_beach", centre: { lat: 10.7050845, lng: 103.3132485 }, radiusMetres: 2500, localFare: 3 },
-  { id: "sok_san", centre: { lat: 10.708376, lng: 103.2300718 }, radiusMetres: 1500, localFare: 4 },
-  { id: "prek_svay", centre: { lat: 10.7617187, lng: 103.2475865 }, radiusMetres: 2500, localFare: 3 }
-] as const satisfies readonly { id: string; centre: Coords; radiusMetres: number; localFare: number }[];
+  { id: "koh_touch", centre: { lat: 10.6656309, lng: 103.2744234 }, radiusMetres: 2000 },
+  { id: "long_set", centre: { lat: 10.67973, lng: 103.2817709 }, radiusMetres: 2000 },
+  { id: "coconut_beach", centre: { lat: 10.7050845, lng: 103.3132485 }, radiusMetres: 2500 },
+  { id: "sok_san", centre: { lat: 10.708376, lng: 103.2300718 }, radiusMetres: 1500 },
+  { id: "prek_svay", centre: { lat: 10.7617187, lng: 103.2475865 }, radiusMetres: 2500 }
+] as const satisfies readonly { id: string; centre: Coords; radiusMetres: number }[];
 
 export type Zone = (typeof ZONES)[number];
 export type ZoneId = Zone["id"];
-
-/** The fixed price between two zones. Each pair is listed once, in either order. */
-const ZONE_FARES: [ZoneId, ZoneId, number][] = [
-  ["koh_touch", "long_set", 5],
-  ["koh_touch", "coconut_beach", 9],
-  ["koh_touch", "sok_san", 13],
-  ["koh_touch", "prek_svay", 18],
-  ["long_set", "coconut_beach", 8],
-  ["long_set", "sok_san", 14],
-  ["long_set", "prek_svay", 17],
-  ["coconut_beach", "sok_san", 15],
-  ["coconut_beach", "prek_svay", 16],
-  ["sok_san", "prek_svay", 9]
-];
 
 export const MAX_PASSENGERS = 4;
 
@@ -72,15 +58,6 @@ export function zoneAt(coords: Coords): Zone | null {
     }
   }
   return nearest;
-}
-
-/** The fixed fare between two zones, or `null` when that pair has no price. */
-export function fareBetween(pickupZoneId: ZoneId, dropoffZoneId: ZoneId): number | null {
-  if (pickupZoneId === dropoffZoneId) return zoneById(pickupZoneId).localFare;
-  const row = ZONE_FARES.find(
-    ([a, b]) => (a === pickupZoneId && b === dropoffZoneId) || (a === dropoffZoneId && b === pickupZoneId)
-  );
-  return row ? row[2] : null;
 }
 
 /** The edge of a zone as a ring of [lng, lat] points, for drawing it on the map. */

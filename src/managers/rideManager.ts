@@ -1,6 +1,8 @@
-import { MAX_PASSENGERS, type ZoneId, fareBetween, zoneAt } from "../data/zones";
+import { SEED_FARES } from "../data/fares";
+import { MAX_PASSENGERS, type ZoneId, zoneAt } from "../data/zones";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
 import { useDriversStore } from "../stores/driversStore";
+import { useFaresStore } from "../stores/faresStore";
 import { nextId } from "../stores/nextId";
 import { usePlacesStore } from "../stores/placesStore";
 import { useReportsStore } from "../stores/reportsStore";
@@ -8,6 +10,7 @@ import { useRiderStore } from "../stores/riderStore";
 import { activeRideOf, useRidesStore } from "../stores/ridesStore";
 import type { Coords, Ride } from "../types";
 import { playRideAlertChime } from "../utils/rideAlert";
+import { fareBetween } from "./fareManager";
 
 /**
  * The rules of a ride, in one place: who may do what, and when.
@@ -150,11 +153,12 @@ export function completeRide(rideId: string): boolean {
   return true;
 }
 
-/** Put back the sample rides, drivers and rider. */
+/** Put back the sample rides, drivers, rider, places and prices. */
 export function resetDemoData() {
   useRidesStore.setState({ rides: SEED_RIDES });
   useDriversStore.setState({ drivers: SEED_DRIVERS, currentDriverId: SEED_DRIVERS[0].id });
   useRiderStore.setState({ profile: SEED_RIDER });
   useReportsStore.setState({ reports: [] });
   usePlacesStore.setState({ places: SEED_PLACES });
+  useFaresStore.setState({ fares: SEED_FARES });
 }

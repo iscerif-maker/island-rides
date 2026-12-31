@@ -1,10 +1,10 @@
-import { ClipboardList, History, LogOut, MapPin, type LucideIcon } from "lucide-react";
+import { Banknote, ClipboardList, History, LogOut, MapPin, Users, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
 import type { Role } from "../types";
 import { LanguageSelect } from "./LanguageSelect";
 
-type Tab = { to: string; key: "ride" | "myRides" | "operations" | "places"; icon: LucideIcon; end?: boolean };
+type Tab = { to: string; key: "ride" | "myRides" | "rides" | "drivers" | "fares" | "places"; icon: LucideIcon; end?: boolean };
 
 /** The tabs at the bottom of the screen for each role. A driver has one screen, so no tabs. */
 const TABS: Record<Role, Tab[]> = {
@@ -14,7 +14,9 @@ const TABS: Record<Role, Tab[]> = {
   ],
   driver: [],
   admin: [
-    { to: "/admin", key: "operations", icon: ClipboardList, end: true },
+    { to: "/admin", key: "rides", icon: ClipboardList, end: true },
+    { to: "/admin/drivers", key: "drivers", icon: Users },
+    { to: "/admin/fares", key: "fares", icon: Banknote },
     { to: "/admin/places", key: "places", icon: MapPin }
   ]
 };

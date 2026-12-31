@@ -7,7 +7,9 @@
     "label": "Main",
     "ride": "Ride",
     "myRides": "My rides",
-    "operations": "Operations",
+    "rides": "Rides",
+    "drivers": "Drivers",
+    "fares": "Fares",
     "places": "Places",
     "language": "Language",
     "switchRole": "Switch role"
@@ -102,6 +104,11 @@
     "close": "Close",
     "sent": "Thank you. Our team will read your report."
   },
+  "fares": {
+    "title": "Fares",
+    "howTo": "One fixed price in US dollars for each pair of zones, the same in both directions. The shaded boxes are rides inside one zone. A ride with an empty box cannot be booked.",
+    "inside": "Inside {{zone}}"
+  },
   "places": {
     "title": "Places",
     "howTo": "Tap the spot on the map, type the name, then add it. Riders find it by name.",
@@ -144,17 +151,17 @@
     "locationFailed": "We could not get your location."
   },
   "admin": {
-    "title": "Operations",
-    "subtitle": "Every ride, driver and report on the island.",
     "reset": "Reset demo data",
-    "resetConfirm": "Put back the sample rides and drivers? Everything booked in this browser is removed.",
+    "resetConfirm": "Put back the sample rides, drivers, places and fares? Everything changed in this browser is removed.",
     "kpi": {
       "rides": "Rides",
       "active": "Active now",
       "fares": "Fares (completed)",
-      "driversOnline": "Drivers online"
+      "driversOnline": "Drivers online",
+      "driversOnRide": "On a ride"
     },
     "rides": "Rides",
+    "allRides": "All rides",
     "drivers": "Drivers",
     "reports": "Reports",
     "noReports": "No reports.",
@@ -162,27 +169,10 @@
       "rider": "Rider",
       "driver": "Driver"
     },
-    "col": {
-      "ride": "Ride",
-      "booked": "Booked",
-      "rider": "Rider",
-      "route": "Route",
-      "driver": "Driver",
-      "fare": "Fare",
-      "status": "Status",
-      "tukTuk": "Tuk tuk",
-      "now": "Now",
-      "ridesToday": "Rides today",
-      "earnedToday": "Earned today",
-      "from": "From",
-      "sent": "Sent",
-      "report": "Report"
-    },
     "noDriver": "None yet",
     "driverFree": "Free",
     "driverOffline": "Offline",
-    "driverOnRide": "On {{ride}}",
-    "openRide": "Open {{ride}}"
+    "driverOnRide": "On {{ride}}"
   },
   "notFound": {
     "title": "Page not found",

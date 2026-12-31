@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ZONES, fareBetween, zoneAt, zoneById, zoneOutline } from "../data/zones";
+import { ZONES, zoneAt, zoneById, zoneOutline } from "../data/zones";
 import en from "../i18n/locales/en.json";
 import km from "../i18n/locales/km.json";
 
@@ -20,22 +20,6 @@ describe("zones", () => {
   test("a zone's outline is a closed ring", () => {
     const ring = zoneOutline(ZONES[0]);
     expect(ring[0]).toEqual(ring[ring.length - 1]);
-  });
-});
-
-describe("fares", () => {
-  test("a ride inside one zone costs that zone's local fare", () => {
-    for (const zone of ZONES) expect(fareBetween(zone.id, zone.id)).toBe(zone.localFare);
-  });
-
-  test("every pair of zones has one price, the same in both directions", () => {
-    for (const a of ZONES) {
-      for (const b of ZONES) {
-        const fare = fareBetween(a.id, b.id);
-        expect(fare).toBeGreaterThan(0);
-        expect(fareBetween(b.id, a.id)).toBe(fare);
-      }
-    }
   });
 });
 
