@@ -6,3 +6,13 @@ export function sendReport(rideId: string, by: Report["by"], text: string): bool
   useReportsStore.getState().add({ rideId, by, text: text.trim() });
   return true;
 }
+
+/** Staff have dealt with a report: it moves out of the new ones. It is kept, never deleted. */
+export function archiveReport(reportId: string) {
+  useReportsStore.getState().setArchived(reportId, true);
+}
+
+/** Puts an archived report back with the new ones. */
+export function reopenReport(reportId: string) {
+  useReportsStore.getState().setArchived(reportId, false);
+}

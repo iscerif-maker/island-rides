@@ -10,14 +10,17 @@ export interface Report {
   text: string;
   /** ISO time. */
   createdAt: string;
+  /** True once staff have dealt with it. */
+  archived: boolean;
 }
 
 interface ReportsState {
   reports: Report[];
   add: (report: Pick<Report, "rideId" | "by" | "text">) => void;
+  setArchived: (reportId: string, archived: boolean) => void;
 }
 
-/** Problems riders and drivers report about a ride, newest first. Staff read them by hand. */
+/** Problems riders and drivers report about a ride, newest first. Staff deal with them by hand. */
 export const useReportsStore = create<ReportsState>()(
   persist(
     (set) => ({
@@ -25,12 +28,19 @@ export const useReportsStore = create<ReportsState>()(
       add: (report) =>
         set((s) => ({
           reports: [
-            { ...report, id: nextId("REPORT-", s.reports.map((r) => r.id)), createdAt: new Date().toISOString() },
+            {
+              ...report,
+              id: nextId("REPORT-", s.reports.map((r) => r.id)),
+              createdAt: new Date().toISOString(),
+              archived: false
+            },
             ...s.reports
           ]
-        }))
+        })),
+      setArchived: (reportId, archived) =>
+        set((s) => ({ reports: s.reports.map((r) => (r.id === reportId ? { ...r, archived } : r)) }))
     }),
-    { name: "island-rides.reports.v1" }
+    { name: "island-rides.reports.v2" }
   )
 );
 syncAcrossTabs(useReportsStore);

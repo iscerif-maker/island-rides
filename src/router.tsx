@@ -5,6 +5,7 @@ import { FaresPage } from "./features/admin/FaresPage";
 import { PlacesPage } from "./features/admin/PlacesPage";
 import { ReportsPage } from "./features/admin/ReportsPage";
 import { RidesPage } from "./features/admin/RidesPage";
+import { ZonesPage } from "./features/admin/ZonesPage";
 import { DriverPage } from "./features/driver/DriverPage";
 import { BookRidePage } from "./features/rider/BookRidePage";
 import { MyRidesPage } from "./features/rider/MyRidesPage";
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { index: true, element: <RidesPage /> },
       { path: "drivers", element: <DriversPage /> },
       { path: "fares", element: <FaresPage /> },
+      { path: "zones", element: <ZonesPage /> },
       { path: "places", element: <PlacesPage /> },
       { path: "reports", element: <ReportsPage /> }
     ]

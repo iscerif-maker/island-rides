@@ -1,17 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { StatusBadge } from "../../components/RideSummary";
+import { ShowMore, usePaged } from "../../components/Paged";
+import { StatusBadge, useRideRoute } from "../../components/RideSummary";
 import { useFormat } from "../../i18n/useFormat";
 import { resetDemoData } from "../../managers/rideManager";
 import { useDriversStore } from "../../stores/driversStore";
 import { isActive, useRidesStore } from "../../stores/ridesStore";
-import { AdminPageFrame, Numbers, Section } from "./AdminParts";
+import { AdminPageFrame, Numbers } from "./AdminParts";
 
-/** Every ride on the island. */
+/** Every ride on the island, newest first. */
 export function RidesPage() {
   const { t } = useTranslation();
   const { money, dateTime } = useFormat();
+  const rideRoute = useRideRoute();
   const rides = useRidesStore((s) => s.rides);
   const drivers = useDriversStore((s) => s.drivers);
+  const paged = usePaged(rides);
 
   const completed = rides.filter((r) => r.status === "completed");
   const driverName = (driverId?: string) => drivers.find((d) => d.id === driverId)?.name ?? t("admin.noDriver");
@@ -26,24 +29,25 @@ export function RidesPage() {
         ]}
       />
 
-      <Section title={t("admin.allRides")}>
-        {rides.map((ride) => (
-          <li key={ride.id} className="rounded-2xl bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-base font-bold">
-                {t("common.rideRoute", { from: t(`zones.${ride.pickup.zoneId}`), to: t(`zones.${ride.dropoff.zoneId}`) })}
-              </span>
-              <StatusBadge status={ride.status} />
-            </div>
-            <div className="mt-1 text-sm text-neutral-600">
-              {ride.id} · {dateTime(ride.createdAt)} · {money(ride.fare)}
-            </div>
-            <div className="text-sm text-neutral-600">
-              {ride.riderName} → {driverName(ride.driverId)}
-            </div>
-          </li>
-        ))}
-      </Section>
+      <div>
+        <ul className="space-y-2">
+          {paged.shown.map((ride) => (
+            <li key={ride.id} className="rounded-2xl bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-base font-bold">{rideRoute(ride)}</span>
+                <StatusBadge status={ride.status} />
+              </div>
+              <div className="mt-1 text-sm text-neutral-600">
+                {ride.id} · {dateTime(ride.createdAt)} · {money(ride.fare)}
+              </div>
+              <div className="text-sm text-neutral-600">
+                {ride.riderName} → {driverName(ride.driverId)}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <ShowMore {...paged} />
+      </div>
 
       <button
         type="button"

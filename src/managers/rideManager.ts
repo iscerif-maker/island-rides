@@ -1,5 +1,5 @@
 import { SEED_FARES } from "../data/fares";
-import { MAX_PASSENGERS, type ZoneId, zoneAt } from "../data/zones";
+import { MAX_PASSENGERS, SEED_ZONES } from "../data/zones";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
 import { useDriversStore } from "../stores/driversStore";
 import { useFaresStore } from "../stores/faresStore";
@@ -8,9 +8,11 @@ import { usePlacesStore } from "../stores/placesStore";
 import { useReportsStore } from "../stores/reportsStore";
 import { useRiderStore } from "../stores/riderStore";
 import { activeRideOf, useRidesStore } from "../stores/ridesStore";
-import type { Coords, Ride } from "../types";
+import { useZonesStore } from "../stores/zonesStore";
+import type { Coords, Ride, RideStop, Zone } from "../types";
 import { playRideAlertChime } from "../utils/rideAlert";
 import { fareBetween } from "./fareManager";
+import { zoneAt } from "./zoneManager";
 
 /**
  * The rules of a ride, in one place: who may do what, and when.
@@ -21,7 +23,7 @@ import { fareBetween } from "./fareManager";
 export type QuoteProblem = "pickup_outside" | "dropoff_outside" | "no_price";
 
 export type Quote =
-  | { ok: true; pickupZoneId: ZoneId; dropoffZoneId: ZoneId; fare: number }
+  | { ok: true; pickupZone: Zone; dropoffZone: Zone; fare: number }
   | { ok: false; problem: QuoteProblem };
 
 /** The fixed price for a ride between two pins. */
@@ -32,7 +34,7 @@ export function quoteRide(pickup: Coords, dropoff: Coords): Quote {
   if (!to) return { ok: false, problem: "dropoff_outside" };
   const fare = fareBetween(from.id, to.id);
   if (fare === null) return { ok: false, problem: "no_price" };
-  return { ok: true, pickupZoneId: from.id, dropoffZoneId: to.id, fare };
+  return { ok: true, pickupZone: from, dropoffZone: to, fare };
 }
 
 export interface RideRequest {
@@ -50,6 +52,11 @@ export class BookingError extends Error {
   constructor(public readonly problem: BookingProblem) {
     super(problem);
   }
+}
+
+/** One end of a ride, with the zone's name as it is now. */
+function stopIn(zone: Zone, coords: Coords): RideStop {
+  return { coords, zoneId: zone.id, zoneName: zone.name };
 }
 
 function getRide(rideId: string): Ride {
@@ -70,8 +77,8 @@ export function bookRide(request: RideRequest): Ride {
     id: nextId("RIDE-", rides.map((r) => r.id), 1000),
     riderName: request.riderName,
     riderPhone: request.riderPhone,
-    pickup: { coords: request.pickup, zoneId: quote.pickupZoneId },
-    dropoff: { coords: request.dropoff, zoneId: quote.dropoffZoneId },
+    pickup: stopIn(quote.pickupZone, request.pickup),
+    dropoff: stopIn(quote.dropoffZone, request.dropoff),
     passengers: request.passengers,
     note: request.note?.trim() || undefined,
     fare: quote.fare,
@@ -124,7 +131,7 @@ export function reportBreakdown(rideId: string): boolean {
   const stoppedZone = driver && zoneAt(driver.location);
   const pickup =
     ride.status === "on_trip" && driver && stoppedZone
-      ? { coords: driver.location, zoneId: stoppedZone.id }
+      ? stopIn(stoppedZone, driver.location)
       : ride.pickup;
   useRidesStore.getState().patch(rideId, { status: "requested", driverId: undefined, hadBreakdown: true, pickup });
   playRideAlertChime();
@@ -153,12 +160,13 @@ export function completeRide(rideId: string): boolean {
   return true;
 }
 
-/** Put back the sample rides, drivers, rider, places and prices. */
+/** Put back the sample rides, drivers, rider, places, zones and prices. */
 export function resetDemoData() {
   useRidesStore.setState({ rides: SEED_RIDES });
   useDriversStore.setState({ drivers: SEED_DRIVERS, currentDriverId: SEED_DRIVERS[0].id });
   useRiderStore.setState({ profile: SEED_RIDER });
   useReportsStore.setState({ reports: [] });
   usePlacesStore.setState({ places: SEED_PLACES });
+  useZonesStore.setState({ zones: SEED_ZONES });
   useFaresStore.setState({ fares: SEED_FARES });
 }

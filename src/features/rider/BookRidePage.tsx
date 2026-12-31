@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { MapScreen } from "../../components/MapScreen";
 import { RideMap } from "../../components/RideMap";
-import { MAX_PASSENGERS, zoneAt } from "../../data/zones";
+import { MAX_PASSENGERS, zoneIn } from "../../data/zones";
 import { useFormat } from "../../i18n/useFormat";
 import { searchPlaces } from "../../managers/placeManager";
 import { BookingError, type BookingProblem, bookRide, quoteRide } from "../../managers/rideManager";
@@ -12,6 +12,7 @@ import { saveRiderDetails } from "../../managers/riderManager";
 import { useDriversStore } from "../../stores/driversStore";
 import { usePlacesStore } from "../../stores/placesStore";
 import { useRiderStore } from "../../stores/riderStore";
+import { useZonesStore } from "../../stores/zonesStore";
 import type { Coords } from "../../types";
 
 type Field = "pickup" | "dropoff";
@@ -24,6 +25,7 @@ export function BookRidePage() {
   const profile = useRiderStore((s) => s.profile);
   const drivers = useDriversStore((s) => s.drivers);
   const places = usePlacesStore((s) => s.places);
+  const zones = useZonesStore((s) => s.zones);
   const [search, setSearch] = useState("");
   const found = searchPlaces(places, search);
 
@@ -51,7 +53,7 @@ export function BookRidePage() {
 
   /** The phone's location becomes the pickup when the rider has not chosen one and it is in a zone. */
   const startFromMyLocation = (coords: Coords) => {
-    if (!pickup && zoneAt(coords)) setPin("pickup", coords);
+    if (!pickup && zoneIn(zones, coords)) setPin("pickup", coords);
   };
 
   const book = () => {
@@ -88,7 +90,7 @@ export function BookRidePage() {
       <div className="overflow-hidden rounded-2xl border border-neutral-200">
         {rows.map((row) => {
           const coords = pins[row.key];
-          const zone = coords && zoneAt(coords);
+          const zone = coords && zoneIn(zones, coords);
           return (
             <button
               key={row.key}
@@ -106,7 +108,7 @@ export function BookRidePage() {
                   {!coords
                     ? row.prompt
                     : // The place's name, then its zone; once only when both are the same words.
-                      [...new Set([placeNames[row.key], zone ? t(`zones.${zone.id}`) : t("book.outsideZones")])]
+                      [...new Set([placeNames[row.key], zone ? zone.name : t("book.outsideZones")])]
                         .filter(Boolean)
                         .join(" · ")}
                 </span>

@@ -17,8 +17,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre's own setup step for Vite: the map is told where its worker file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import kohRong from "../data/kohRong.json";
-import { ISLAND_BOUNDS, ZONES, zoneOutline } from "../data/zones";
-import type { Coords } from "../types";
+import { ISLAND_BOUNDS, zoneOutline } from "../data/zones";
+import { useZonesStore } from "../stores/zonesStore";
+import type { Coords, Zone } from "../types";
 
 // A free OpenStreetMap style from OpenFreeMap. No key is needed.
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -37,14 +38,16 @@ const AROUND_ISLAND: [number, number, number, number] = [
 
 const ISLAND_GEOJSON = { type: "Feature" as const, properties: {}, geometry: kohRong as Polygon };
 
-const ZONES_GEOJSON = {
+type ZoneShape = Pick<Zone, "id" | "centre" | "radiusMetres">;
+
+const zonesGeoJson = (zones: ZoneShape[]) => ({
   type: "FeatureCollection" as const,
-  features: ZONES.map((zone) => ({
+  features: zones.map((zone) => ({
     type: "Feature" as const,
     properties: { id: zone.id },
     geometry: { type: "Polygon" as const, coordinates: [zoneOutline(zone)] }
   }))
-};
+});
 
 const placesGeoJson = (places: { coords: Coords; name: string }[]) => ({
   type: "FeatureCollection" as const,
@@ -81,6 +84,8 @@ interface RideMapProps {
   tukTuks?: { id: string; coords: Coords; mine?: boolean }[];
   /** Named places to show as dots with their names. The one marked `isNew` is drawn as a pin. */
   places?: { id: string; coords: Coords; name: string; isNew?: boolean }[];
+  /** The zones to shade. Left out, the saved zones are shown; the zones screen gives its unsaved changes. */
+  zones?: ZoneShape[];
   /** When given, a tap on the map calls this with the point tapped. */
   onPick?: (coords: Coords) => void;
   /**
@@ -91,8 +96,10 @@ interface RideMapProps {
 }
 
 /** The real map of the island, with the village zones shaded and pins on top. It draws no routes. */
-export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, onLocate }: RideMapProps) {
+export function RideMap({ pickup, dropoff, tukTuks = [], places = [], zones, onPick, onLocate }: RideMapProps) {
   const { t } = useTranslation();
+  const savedZones = useZonesStore((s) => s.zones);
+  const shadedZones = useMemo(() => zonesGeoJson(zones ?? savedZones), [zones, savedZones]);
   const mapRef = useRef<MapRef>(null);
   const locateRef = useRef<GeolocateControlInstance>(null);
   /** The saved place under the mouse or the last tap; its name shows in a small bubble. */
@@ -173,7 +180,7 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, on
           <Layer id="island-edge" type="line" paint={{ "line-color": BRAND, "line-width": 1.5 }} />
         </Source>
 
-        <Source id="zones" type="geojson" data={ZONES_GEOJSON}>
+        <Source id="zones" type="geojson" data={shadedZones}>
           <Layer id="zones-fill" type="fill" paint={{ "fill-color": BRAND, "fill-opacity": 0.08 }} />
           <Layer id="zones-edge" type="line" paint={{ "line-color": BRAND, "line-opacity": 0.5, "line-width": 1.5, "line-dasharray": [3, 2] }} />
         </Source>

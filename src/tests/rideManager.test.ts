@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { zoneById } from "../data/zones";
+import { seedZone } from "./helpers";
 import {
   BookingError,
   acceptRide,
@@ -17,8 +17,8 @@ import { setDriverOnline } from "../managers/driverManager";
 import { useDriversStore } from "../stores/driversStore";
 import { useRidesStore } from "../stores/ridesStore";
 
-const pier = zoneById("koh_touch").centre;
-const longSet = zoneById("long_set").centre;
+const pier = seedZone("koh_touch").centre;
+const longSet = seedZone("long_set").centre;
 const atSea = { lat: 10.5, lng: 103.0 };
 
 const request = { riderName: "Test Rider", riderPhone: "+855 12 000 000", pickup: pier, dropoff: longSet, passengers: 2 };
@@ -29,7 +29,12 @@ beforeEach(resetDemoData);
 
 describe("quoting", () => {
   test("gives the fixed fare between the two zones", () => {
-    expect(quoteRide(pier, longSet)).toEqual({ ok: true, pickupZoneId: "koh_touch", dropoffZoneId: "long_set", fare: 5 });
+    expect(quoteRide(pier, longSet)).toEqual({
+      ok: true,
+      pickupZone: seedZone("koh_touch"),
+      dropoffZone: seedZone("long_set"),
+      fare: 5
+    });
   });
 
   test("says which pin is outside the zones", () => {
@@ -123,7 +128,7 @@ describe("breakdown", () => {
       status: "requested",
       driverId: undefined,
       hadBreakdown: true,
-      pickup: { coords: longSet, zoneId: "long_set" }
+      pickup: { coords: longSet, zoneId: "long_set", zoneName: "Long Set (4K Beach)" }
     });
   });
 });

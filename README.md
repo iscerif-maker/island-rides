@@ -23,9 +23,10 @@ Other commands: `bun run typecheck`, `bun test`, `bun run build`.
 - **Start screen**: pick rider, driver or admin with a button. This is for development only; there are no accounts yet.
 - **Rider**: search a place by name or tap the map for pickup and destination, see the fixed fare, book, follow the ride, rate it.
 - **Driver**: go online, accept a request, start the trip, finish it. Can give a ride back or report a breakdown.
-- **Admin**: four tabs. Rides (with the reports), Drivers, Fares (the price table) and Places (tap the map, type the name, add).
+- **Admin**: six tabs. Rides, Drivers, Fares (the price table), Zones (tap the map, name it, set its radius), Places (tap the map, type the name, add) and Reports.
 - **Payment**: none in the app. The rider pays the driver directly, in cash or with the driver's own KHQR.
-- **Reports**: a rider or driver can report a problem with a ride. Staff read reports in admin and deal with them by hand.
+- **Reports**: a rider or driver can report a problem with a ride. Staff read new reports in admin, deal with them by hand, and archive them. Archived reports are kept.
+- **Long lists**: rides, places and reports show 20 at a time with a "Show more" button, the same shape as a database's "next page".
 
 ## Zones and prices
 
@@ -33,7 +34,9 @@ The island is split into village zones. A ride costs one fixed price inside a zo
 
 **Change prices in the app: Admin, Fares.** It is a half table with one box for each pair of zones; a pair with an empty box cannot be booked. The starting prices in `src/data/fares.ts` are placeholders.
 
-**Edit zones in `src/data/zones.ts`.** Most zone sizes there are placeholders.
+**Change zones in the app: Admin, Zones.** Add, move, rename, resize or remove a zone; removing one removes its prices too. A new zone has no prices until they are set in Fares. The starting zones in `src/data/zones.ts` are placeholders, apart from Sok San's 1.5 km.
+
+A zone has one name, shown in every language. A ride keeps the zone names it was booked with.
 
 A pin outside every zone cannot be booked yet.
 
@@ -41,12 +44,12 @@ A pin outside every zone cannot be booked yet.
 
 | Folder | What is in it |
 | --- | --- |
-| `src/router.tsx` | Every address in the app: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/drivers`, `/admin/fares`, `/admin/places` |
+| `src/router.tsx` | Every address in the app: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/drivers`, `/admin/fares`, `/admin/zones`, `/admin/places`, `/admin/reports` |
 | `src/features/` | The screens, one folder per role |
 | `src/components/` | Parts shared by screens: the map, the map-and-sheet layout, the ride summary |
-| `src/managers/` | The rules, one file per subject: rides, drivers, riders, places, reports. Screens change data only through these, so a database can replace the browser storage without touching the screens |
+| `src/managers/` | The rules, one file per subject: rides, drivers, riders, zones, fares, places, reports. Screens change data only through these, so a database can replace the browser storage without touching the screens |
 | `src/stores/` | The data, saved in the browser with Zustand |
-| `src/data/` | Zones, starting prices and the sample data |
+| `src/data/` | Starting zones, starting prices and the sample data |
 | `src/i18n/locales/` | All text, one file per language: `en.json`, `km.json` |
 | `src/tests/` | Tests for zones, fares, ride rules, places, reports and the admin's data |
 

@@ -1,12 +1,18 @@
-import type { Coords, Driver, Place, Ride, RiderProfile } from "../types";
+import type { Coords, Driver, Place, Ride, RiderProfile, Zone } from "../types";
 import { SEED_FARES, fareIn } from "./fares";
-import { type ZoneId, zoneById } from "./zones";
+import { SEED_ZONES } from "./zones";
 
 // Made-up sample people and rides, so the app has something to show on first open.
 
+function seedZone(zoneId: string): Zone {
+  const zone = SEED_ZONES.find((z) => z.id === zoneId);
+  if (!zone) throw new Error(`Unknown starting zone: ${zoneId}`);
+  return zone;
+}
+
 /** A point a little way from a zone's centre, so sample pins do not sit on top of each other. */
-function near(zoneId: ZoneId, north = 0, east = 0): Coords {
-  const { centre } = zoneById(zoneId);
+function near(zoneId: string, north = 0, east = 0): Coords {
+  const { centre } = seedZone(zoneId);
   return { lat: centre.lat + north, lng: centre.lng + east };
 }
 
@@ -35,8 +41,8 @@ export const SEED_DRIVERS: Driver[] = [
 function pastRide(
   id: string,
   riderName: string,
-  from: ZoneId,
-  to: ZoneId,
+  from: string,
+  to: string,
   driverId: string,
   rest: Pick<Ride, "passengers" | "createdAt" | "rating">
 ): Ride {
@@ -46,8 +52,8 @@ function pastRide(
     id,
     riderName,
     riderPhone: "+855 96 123 4567",
-    pickup: { zoneId: from, coords: near(from) },
-    dropoff: { zoneId: to, coords: near(to) },
+    pickup: { zoneId: from, zoneName: seedZone(from).name, coords: near(from) },
+    dropoff: { zoneId: to, zoneName: seedZone(to).name, coords: near(to) },
     fare,
     status: "completed",
     driverId,

@@ -2,16 +2,20 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MapScreen } from "../../components/MapScreen";
+import { ShowMore, usePaged } from "../../components/Paged";
 import { RideMap } from "../../components/RideMap";
-import { zoneAt } from "../../data/zones";
+import { zoneIn } from "../../data/zones";
 import { type PlaceProblem, addPlace, removePlace } from "../../managers/placeManager";
 import { usePlacesStore } from "../../stores/placesStore";
+import { useZonesStore } from "../../stores/zonesStore";
 import type { Coords } from "../../types";
 
 /** Staff add the businesses riders can search for: tap the spot on the map, type the name, add. */
 export function PlacesPage() {
   const { t } = useTranslation();
   const places = usePlacesStore((s) => s.places);
+  const zones = useZonesStore((s) => s.zones);
+  const paged = usePaged(places);
   const [point, setPoint] = useState<Coords>();
   const [name, setName] = useState("");
   const [problem, setProblem] = useState<PlaceProblem | null>(null);
@@ -65,26 +69,24 @@ export function PlacesPage() {
       </form>
 
       <ul className="mt-4 divide-y divide-neutral-200">
-        {places.map((place) => {
-          const zone = zoneAt(place.coords);
-          return (
-            <li key={place.id} className="flex items-center justify-between gap-3 py-2">
-              <div className="min-w-0">
-                <div className="truncate text-base font-bold">{place.name}</div>
-                <div className="text-sm text-neutral-600">{zone ? t(`zones.${zone.id}`) : t("book.outsideZones")}</div>
-              </div>
-              <button
-                type="button"
-                onClick={() => removePlace(place.id)}
-                aria-label={t("places.remove", { name: place.name })}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-rose-800"
-              >
-                <Trash2 className="h-5 w-5" aria-hidden />
-              </button>
-            </li>
-          );
-        })}
+        {paged.shown.map((place) => (
+          <li key={place.id} className="flex items-center justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <div className="truncate text-base font-bold">{place.name}</div>
+              <div className="text-sm text-neutral-600">{zoneIn(zones, place.coords)?.name ?? t("book.outsideZones")}</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => removePlace(place.id)}
+              aria-label={t("places.remove", { name: place.name })}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-rose-800"
+            >
+              <Trash2 className="h-5 w-5" aria-hidden />
+            </button>
+          </li>
+        ))}
       </ul>
+      <ShowMore {...paged} />
     </MapScreen>
   );
 }

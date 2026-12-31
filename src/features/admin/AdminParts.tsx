@@ -12,16 +12,6 @@ export function AdminPageFrame({ title, children }: { title: string; children: R
   );
 }
 
-/** A titled list of cards. */
-export function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-2 text-sm font-bold text-neutral-600">{title}</h2>
-      <ul className="space-y-2">{children}</ul>
-    </section>
-  );
-}
-
 /** A row of headline numbers. */
 export function Numbers({ numbers }: { numbers: { label: string; value: string | number }[] }) {
   return (

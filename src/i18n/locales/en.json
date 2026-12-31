@@ -10,6 +10,7 @@
     "rides": "Rides",
     "drivers": "Drivers",
     "fares": "Fares",
+    "zones": "Zones",
     "places": "Places",
     "reports": "Reports",
     "language": "Language",
@@ -23,11 +24,24 @@
     "admin": "I am an admin"
   },
   "zones": {
-    "koh_touch": "Koh Touch",
-    "long_set": "Long Set (4K Beach)",
-    "coconut_beach": "Coconut Beach",
-    "sok_san": "Sok San",
-    "prek_svay": "Prek Svay"
+    "title": "Zones",
+    "howToAdd": "To add a zone, tap its centre on the map, type its name and set its radius. To change one, tap it in the list.",
+    "howToChange": "Tap the map to move the centre, or change the name or radius, then save.",
+    "name": "Zone name",
+    "radius": "Radius",
+    "km": "{{km}} km",
+    "add": "Add zone",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "newZone": "New zone",
+    "remove": "Remove {{name}}",
+    "removeConfirm": "Remove {{name}} and its fares? Rides to or from it can no longer be booked.",
+    "problem": {
+      "point": "Tap the centre of the zone on the map first.",
+      "name": "Type the name of the zone.",
+      "name_taken": "Another zone already has this name.",
+      "radius": "Set a radius between 0.1 and 10 km."
+    }
   },
   "status": {
     "requested": "Finding a driver",
@@ -51,7 +65,8 @@
     "passengers_other": "{{count}} passengers",
     "call": "Call {{name}}",
     "whatsapp": "Message {{name}} on WhatsApp",
-    "rideRoute": "{{from}} to {{to}}"
+    "rideRoute": "{{from}} to {{to}}",
+    "showMore": "Show more"
   },
   "book": {
     "title": "Where to?",
@@ -153,7 +168,7 @@
   },
   "admin": {
     "reset": "Reset demo data",
-    "resetConfirm": "Put back the sample rides, drivers, places and fares? Everything changed in this browser is removed.",
+    "resetConfirm": "Put back the sample rides, drivers, places, zones and fares? Everything changed in this browser is removed.",
     "kpi": {
       "rides": "Rides",
       "active": "Active now",
@@ -162,10 +177,15 @@
       "driversOnRide": "On a ride"
     },
     "rides": "Rides",
-    "allRides": "All rides",
     "drivers": "Drivers",
     "reports": "Reports",
-    "noReports": "No reports.",
+    "noReports": "No reports here.",
+    "reportFilter": {
+      "new": "New",
+      "archived": "Archived"
+    },
+    "archiveReport": "Dealt with",
+    "reopenReport": "Move back to new",
     "reportBy": {
       "rider": "Rider",
       "driver": "Driver"

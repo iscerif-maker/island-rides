@@ -1,18 +1,28 @@
-import type { ZoneId } from "./data/zones";
-
-/** A real point on the map. */
 /** Who is using the app. Each role has its own pages. */
 export type Role = "rider" | "driver" | "admin";
 
+/** A real point on the map. */
 export interface Coords {
   lat: number;
   lng: number;
 }
 
-/** One end of a ride: the pin and the village zone it falls in. */
+/** A village zone: every pin within the radius of its centre is in it. Admins keep the list. */
+export interface Zone {
+  id: string;
+  name: string;
+  centre: Coords;
+  radiusMetres: number;
+}
+
+/**
+ * One end of a ride: the pin and the village zone it fell in when the ride was booked.
+ * The zone's name is kept with the ride, so it still reads right after staff rename or remove the zone.
+ */
 export interface RideStop {
   coords: Coords;
-  zoneId: ZoneId;
+  zoneId: string;
+  zoneName: string;
 }
 
 /** A business or landmark riders can search for by name. Admins keep the list. */

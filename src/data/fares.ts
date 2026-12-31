@@ -1,5 +1,3 @@
-import type { ZoneId } from "./zones";
-
 /**
  * The price list, in US dollars: one fixed price inside each zone and one between each pair of zones.
  * Staff change prices in the app (Admin, Fares). These are only the starting prices, and are placeholders.
@@ -8,17 +6,24 @@ import type { ZoneId } from "./zones";
 /** Prices by zone pair. The key is made by `fareKey`, so each pair is stored once. */
 export type Fares = Record<string, number>;
 
-/** The one key for a pair of zones, whichever way round they are given. */
-export function fareKey(a: ZoneId, b: ZoneId): string {
-  return [a, b].sort().join("|");
+const BETWEEN = "|";
+
+/** The one key for a pair of zone ids, whichever way round they are given. */
+export function fareKey(a: string, b: string): string {
+  return [a, b].sort().join(BETWEEN);
+}
+
+/** True when a key from `fareKey` is a price to, from or inside the zone. */
+export function fareKeyHasZone(key: string, zoneId: string): boolean {
+  return key.split(BETWEEN).includes(zoneId);
 }
 
 /** The fixed fare between two zones (or inside one, when both are the same), or `null` when it has no price. */
-export function fareIn(fares: Fares, pickupZoneId: ZoneId, dropoffZoneId: ZoneId): number | null {
+export function fareIn(fares: Fares, pickupZoneId: string, dropoffZoneId: string): number | null {
   return fares[fareKey(pickupZoneId, dropoffZoneId)] ?? null;
 }
 
-const STARTING_PRICES: [ZoneId, ZoneId, number][] = [
+const STARTING_PRICES: [string, string, number][] = [
   ["koh_touch", "koh_touch", 3],
   ["long_set", "long_set", 3],
   ["coconut_beach", "coconut_beach", 3],

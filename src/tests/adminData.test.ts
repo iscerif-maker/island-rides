@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
 import { shareDriverLocation, switchDriver } from "../managers/driverManager";
 import { addPlace, removePlace } from "../managers/placeManager";
-import { sendReport } from "../managers/reportManager";
+import { archiveReport, reopenReport, sendReport } from "../managers/reportManager";
 import { bookRide, resetDemoData } from "../managers/rideManager";
 import { saveRiderDetails } from "../managers/riderManager";
 import { useDriversStore } from "../stores/driversStore";
@@ -10,10 +10,10 @@ import { usePlacesStore } from "../stores/placesStore";
 import { useReportsStore } from "../stores/reportsStore";
 import { useRiderStore } from "../stores/riderStore";
 import { useRidesStore } from "../stores/ridesStore";
+import { saved } from "./helpers";
 
 const point = { lat: 10.7, lng: 103.25 };
-/** What the browser has saved under a store's name, as a page reload would read it. */
-const saved = (key: string) => JSON.parse(localStorage.getItem(key) ?? "null").state;
+const reportsNow = () => useReportsStore.getState().reports;
 
 beforeEach(resetDemoData);
 
@@ -40,20 +40,33 @@ describe("places the admin keeps", () => {
   });
 });
 
-describe("reports the admin reads", () => {
-  test("a report is saved with who sent it, newest first", () => {
+describe("reports the admin deals with", () => {
+  test("a report is saved as new, with who sent it, newest first", () => {
     sendReport("RIDE-1001", "rider", "  Driver was late  ");
     sendReport("RIDE-1002", "driver", "Rider did not pay");
-    const reports = useReportsStore.getState().reports;
-    expect(reports.map((r) => r.text)).toEqual(["Rider did not pay", "Driver was late"]);
-    expect(reports[0]).toMatchObject({ rideId: "RIDE-1002", by: "driver" });
-    expect(reports[0].id).not.toBe(reports[1].id);
-    expect(saved("island-rides.reports.v1").reports).toHaveLength(2);
+    expect(reportsNow().map((r) => r.text)).toEqual(["Rider did not pay", "Driver was late"]);
+    expect(reportsNow()[0]).toMatchObject({ rideId: "RIDE-1002", by: "driver", archived: false });
+    expect(reportsNow()[0].id).not.toBe(reportsNow()[1].id);
+    expect(saved("island-rides.reports.v2").reports).toHaveLength(2);
   });
 
   test("an empty report is not sent", () => {
     expect(sendReport("RIDE-1001", "rider", "   ")).toBe(false);
-    expect(useReportsStore.getState().reports).toHaveLength(0);
+    expect(reportsNow()).toHaveLength(0);
+  });
+
+  test("a report that is dealt with is archived, kept, and can be moved back", () => {
+    sendReport("RIDE-1001", "rider", "First");
+    sendReport("RIDE-1002", "driver", "Second");
+    const [second, first] = reportsNow();
+
+    archiveReport(first.id);
+    expect(reportsNow().filter((r) => !r.archived).map((r) => r.id)).toEqual([second.id]);
+    expect(reportsNow().filter((r) => r.archived).map((r) => r.id)).toEqual([first.id]);
+    expect(saved("island-rides.reports.v2").reports).toHaveLength(2);
+
+    reopenReport(first.id);
+    expect(reportsNow().every((r) => !r.archived)).toBe(true);
   });
 });
 
@@ -91,7 +104,7 @@ describe("the admin's reset button", () => {
     resetDemoData();
 
     expect(usePlacesStore.getState().places).toEqual(SEED_PLACES);
-    expect(useReportsStore.getState().reports).toEqual([]);
+    expect(reportsNow()).toEqual([]);
     expect(useRiderStore.getState().profile).toEqual(SEED_RIDER);
     expect(useDriversStore.getState().drivers).toEqual(SEED_DRIVERS);
     expect(useRidesStore.getState().rides).toEqual(SEED_RIDES);

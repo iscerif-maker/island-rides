@@ -1,19 +1,20 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { SEED_FARES } from "../data/fares";
-import { ZONES, zoneById } from "../data/zones";
+import { SEED_ZONES } from "../data/zones";
 import { fareBetween, setFare } from "../managers/fareManager";
 import { BookingError, bookRide, quoteRide, resetDemoData } from "../managers/rideManager";
 import { useFaresStore } from "../stores/faresStore";
+import { saved, seedZone } from "./helpers";
 
-const pier = zoneById("koh_touch").centre;
-const longSet = zoneById("long_set").centre;
+const pier = seedZone("koh_touch").centre;
+const longSet = seedZone("long_set").centre;
 
 beforeEach(resetDemoData);
 
 describe("the starting price list", () => {
   test("every pair of zones, and every zone on its own, has one price, the same in both directions", () => {
-    for (const a of ZONES) {
-      for (const b of ZONES) {
+    for (const a of SEED_ZONES) {
+      for (const b of SEED_ZONES) {
         const fare = fareBetween(a.id, b.id);
         expect(fare).toBeGreaterThan(0);
         expect(fareBetween(b.id, a.id)).toBe(fare);
@@ -63,7 +64,7 @@ describe("staff changing a price", () => {
   test("a changed price is saved in the browser, and a ride already booked keeps its price", () => {
     const ride = bookRide({ riderName: "A", riderPhone: "1", pickup: pier, dropoff: longSet, passengers: 1 });
     setFare("koh_touch", "long_set", 7);
-    expect(JSON.parse(localStorage.getItem("island-rides.fares.v1") ?? "null").state.fares["koh_touch|long_set"]).toBe(7);
+    expect(saved("island-rides.fares.v1").fares["koh_touch|long_set"]).toBe(7);
     expect(ride.fare).toBe(5);
   });
 

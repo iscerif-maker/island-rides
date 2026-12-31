@@ -19,23 +19,29 @@ export function StatusBadge({ status }: { status: RideStatus }) {
   );
 }
 
+/** A ride's route in words, such as "Koh Touch to Sok San". */
+export function useRideRoute() {
+  const { t } = useTranslation();
+  return (ride: Ride) => t("common.rideRoute", { from: ride.pickup.zoneName, to: ride.dropoff.zoneName });
+}
+
 /** Where a ride goes from and to, the rider's note, how many people, and the fixed fare. */
 export function RideSummary({ ride }: { ride: Ride }) {
   const { t } = useTranslation();
   const { money } = useFormat();
   const stops = [
-    { label: t("common.pickup"), zoneId: ride.pickup.zoneId, dot: "rounded-full bg-brand" },
-    { label: t("common.dropoff"), zoneId: ride.dropoff.zoneId, dot: "rounded-xs bg-neutral-900" }
+    { label: t("common.pickup"), zoneName: ride.pickup.zoneName, dot: "rounded-full bg-brand" },
+    { label: t("common.dropoff"), zoneName: ride.dropoff.zoneName, dot: "rounded-xs bg-neutral-900" }
   ];
 
   return (
     <div className="space-y-3">
       <dl className="space-y-1.5">
-        {stops.map(({ label, zoneId, dot }) => (
+        {stops.map(({ label, zoneName, dot }) => (
           <div key={label} className="flex items-center gap-3">
             <span className={`h-2.5 w-2.5 shrink-0 ${dot}`} aria-hidden />
             <dt className="sr-only">{label}</dt>
-            <dd className="text-base font-bold">{t(`zones.${zoneId}`)}</dd>
+            <dd className="text-base font-bold">{zoneName}</dd>
           </div>
         ))}
       </dl>

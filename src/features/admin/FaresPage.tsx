@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { fareIn } from "../../data/fares";
-import { ZONES } from "../../data/zones";
 import { setFare } from "../../managers/fareManager";
 import { useFaresStore } from "../../stores/faresStore";
+import { useZonesStore } from "../../stores/zonesStore";
 import { AdminPageFrame } from "./AdminParts";
 
 /**
@@ -13,6 +13,7 @@ import { AdminPageFrame } from "./AdminParts";
 export function FaresPage() {
   const { t } = useTranslation();
   const fares = useFaresStore((s) => s.fares);
+  const zones = useZonesStore((s) => s.zones);
 
   return (
     <AdminPageFrame title={t("fares.title")}>
@@ -23,20 +24,20 @@ export function FaresPage() {
           <thead>
             <tr>
               <td className="sticky left-0 z-10 bg-white" />
-              {ZONES.map((zone) => (
+              {zones.map((zone) => (
                 <th key={zone.id} scope="col" className="w-20 min-w-20 px-1 py-2 align-bottom text-xs font-bold text-neutral-700">
-                  {t(`zones.${zone.id}`)}
+                  {zone.name}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {ZONES.map((rowZone, rowIndex) => (
+            {zones.map((rowZone, rowIndex) => (
               <tr key={rowZone.id}>
                 <th scope="row" className="sticky left-0 z-10 w-24 min-w-24 bg-white px-3 py-2 text-left text-xs font-bold text-neutral-700">
-                  {t(`zones.${rowZone.id}`)}
+                  {rowZone.name}
                 </th>
-                {ZONES.map((columnZone, columnIndex) => {
+                {zones.map((columnZone, columnIndex) => {
                   if (columnIndex > rowIndex) return <td key={columnZone.id} className="bg-neutral-50" />;
                   const inside = rowZone.id === columnZone.id;
                   const price = fareIn(fares, rowZone.id, columnZone.id);
@@ -53,8 +54,8 @@ export function FaresPage() {
                         }
                         aria-label={
                           inside
-                            ? t("fares.inside", { zone: t(`zones.${rowZone.id}`) })
-                            : t("common.rideRoute", { from: t(`zones.${rowZone.id}`), to: t(`zones.${columnZone.id}`) })
+                            ? t("fares.inside", { zone: rowZone.name })
+                            : t("common.rideRoute", { from: rowZone.name, to: columnZone.name })
                         }
                         className="h-11 w-full rounded-xl border border-neutral-300 bg-white px-1 text-center text-base font-bold"
                       />
