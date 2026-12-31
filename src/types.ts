@@ -49,6 +49,26 @@ export interface Driver {
   vehicle: string;
   isOnline: boolean;
   location: Coords;
+  /** The Google account the driver joined with, when their invitation named one. */
+  email?: string;
+}
+
+/**
+ * A one-time invitation for a new driver. Staff send its link; nobody becomes a driver without one.
+ * The link holds the token, so whoever has the link has the invitation until it is used, cancelled or expires.
+ */
+export interface DriverInvite {
+  /** The secret in the link: 32 random bytes, written as text. */
+  token: string;
+  /** The driver's name, as staff typed it. */
+  name: string;
+  /** When set, only the person signed in with this Google account may use the invitation. */
+  email?: string;
+  /** ISO times. */
+  createdAt: string;
+  expiresAt: string;
+  /** The driver it became, once used. An invitation works once. */
+  usedByDriverId?: string;
 }
 
 /** A problem a rider or driver reports about a ride. Staff deal with it by hand. */

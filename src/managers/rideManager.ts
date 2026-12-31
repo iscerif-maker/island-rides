@@ -6,6 +6,7 @@ import { useCouncilStore } from "../stores/councilStore";
 import { isDriverBlocked } from "./councilManager";
 import { useDriversStore } from "../stores/driversStore";
 import { useFaresStore } from "../stores/faresStore";
+import { useInvitesStore } from "../stores/invitesStore";
 import { nextId } from "../stores/nextId";
 import { usePlacesStore } from "../stores/placesStore";
 import { useReportsStore } from "../stores/reportsStore";
@@ -170,4 +171,5 @@ export function resetDemoData() {
   useZonesStore.setState({ zones: SEED_ZONES });
   useCouncilStore.setState({ payments: [], settings: SEED_COUNCIL_SETTINGS });
   useFaresStore.setState({ fares: SEED_FARES });
+  useInvitesStore.setState({ invites: [] });
 }

@@ -83,6 +83,12 @@ The app draws its own map of Koh Rong as an SVG (`src/components/RideMap.tsx`), 
 
 Google sign-in runs through the Firebase project `qr-tour-booking` (`firebase.json`, `src/firebase.ts`). Always pass `--project qr-tour-booking` to the Firebase CLI. Signing in does not yet decide who is a rider, driver or admin, and the data is still kept on each phone.
 
+## Inviting drivers
+
+Nobody becomes a driver by themself. On Admin → Drivers, staff type a driver's name and make an invitation, then send its link (`/#/join/<token>`) from the phone's share sheet, such as Telegram, or by email. The token is 32 random bytes from the browser's secure generator. A link works once, for 7 days, and staff can cancel it. An invitation that names a Google email can only be used by the person signed in with that account. The rules are in `src/managers/inviteManager.ts`.
+
+**Not secure yet.** Invitations are saved on the phone that made them, like all other data, so a link only works on that same phone. It becomes real once the data moves to the shared database, where the database's own rules must check the token; the app's check alone can be bypassed.
+
 ## Publishing
 
 **Published at `kohrong.taxi`** by GitHub Pages, from this public repository (`iscerif-maker/island-rides`). Every push to `main` republishes after its checks pass.

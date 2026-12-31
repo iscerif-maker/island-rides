@@ -4,6 +4,7 @@ import { useFormat } from "../../i18n/useFormat";
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
 import { AdminPageFrame, Numbers } from "./AdminParts";
+import { InviteDrivers } from "./InviteDrivers";
 
 /** Every driver: who is online, who is on a ride, and their day so far. */
 export function DriversPage() {
@@ -21,6 +22,8 @@ export function DriversPage() {
         ]}
       />
 
+      <InviteDrivers />
+
       <ul className="space-y-2">
         {drivers.map((driver) => {
           const ride = activeRideOf(driver.id, rides);
@@ -36,7 +39,7 @@ export function DriversPage() {
                 </span>
               </div>
               <div className="mt-1 text-sm text-neutral-600">
-                {driver.vehicle} · {driver.phone}
+                {[driver.vehicle, driver.phone, driver.email].filter(Boolean).join(" · ")}
               </div>
               <div className="text-sm text-neutral-600">
                 {t("driver.ridesToday")}: {today.rides} · {money(today.earned)}

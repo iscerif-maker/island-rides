@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SEED_DRIVERS } from "../data/seed";
 import type { Driver } from "../types";
+import { nextId } from "./nextId";
 import { syncAcrossTabs } from "./syncAcrossTabs";
 
 interface DriversState {
@@ -10,11 +11,18 @@ interface DriversState {
   currentDriverId: string;
   setCurrentDriver: (driverId: string) => void;
   patch: (driverId: string, changes: Partial<Driver>) => void;
+  /** Adds a driver and returns their new id. */
+  add: (driver: Omit<Driver, "id">) => string;
 }
 
 export const useDriversStore = create<DriversState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
+      add: (driver) => {
+        const id = nextId("drv-", get().drivers.map((d) => d.id));
+        set((s) => ({ drivers: [...s.drivers, { ...driver, id }] }));
+        return id;
+      },
       drivers: SEED_DRIVERS,
       currentDriverId: SEED_DRIVERS[0].id,
       setCurrentDriver: (currentDriverId) => set({ currentDriverId }),

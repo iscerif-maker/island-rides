@@ -224,6 +224,39 @@
     "driverOffline": "Offline",
     "driverOnRide": "On {{ride}}"
   },
+  "invite": {
+    "title": "Invite a driver",
+    "howTo": "Drivers cannot join by themselves. Make an invitation, then send its link by Telegram, email or any message. The link works once and lasts 7 days. Add the driver's Google email to let only that account use it.",
+    "name": "Driver's name",
+    "email": "Google email (optional)",
+    "create": "Make invitation",
+    "send": "Send link",
+    "copied": "Copied",
+    "sendEmail": "Email it",
+    "cancel": "Cancel the invitation for {{name}}",
+    "subject": "Your invitation to drive with Island Rides",
+    "message": "Hello {{name}}, you are invited to drive with Island Rides on Koh Rong. Open this link on your phone to join. It works once: {{link}}",
+    "state": {
+      "waiting": "Waiting · until {{date}}",
+      "used": "Joined",
+      "expired": "Expired"
+    },
+    "problem": {
+      "name": "Type the driver's name.",
+      "email": "That email does not look right."
+    }
+  },
+  "join": {
+    "hello": "Hello {{name}}",
+    "ready": "You are invited to drive with Island Rides.",
+    "button": "Join as a driver",
+    "signIn": "This invitation is for one Google account. Sign in with it to join.",
+    "wrongAccount": "This invitation is for a different Google account. Sign out, then sign in with the invited one.",
+    "used": "This invitation has already been used.",
+    "expired": "This invitation has expired. Ask for a new one.",
+    "unknown": "This invitation does not work. Ask for a new one.",
+    "toStart": "Go to the start"
+  },
   "account": {
     "signIn": "Sign in with Google",
     "signInFailed": "Sign-in did not finish. Please try again.",
