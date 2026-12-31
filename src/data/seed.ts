@@ -1,0 +1,72 @@
+import type { Coords, Driver, Place, Ride, RiderProfile } from "../types";
+import { type ZoneId, fareBetween, zoneById } from "./zones";
+
+// Made-up sample people and rides, so the app has something to show on first open.
+
+/** A point a little way from a zone's centre, so sample pins do not sit on top of each other. */
+function near(zoneId: ZoneId, north = 0, east = 0): Coords {
+  const { centre } = zoneById(zoneId);
+  return { lat: centre.lat + north, lng: centre.lng + east };
+}
+
+export const SEED_RIDER: RiderProfile = { name: "Alex Traveler", phone: "+855 96 888 9999" };
+
+/**
+ * Starter places; admins add businesses in the app.
+ * Bella Vista's point is from its Google Maps page. The others are from OpenStreetMap.
+ */
+export const SEED_PLACES: Place[] = [
+  { id: "place-0", name: "Bella Vista", coords: { lat: 10.6662866, lng: 103.273088 } },
+  { id: "place-1", name: "Koh Touch Pier", coords: { lat: 10.6656309, lng: 103.2744234 } },
+  { id: "place-2", name: "Police Beach", coords: { lat: 10.6600844, lng: 103.2725988 } },
+  { id: "place-3", name: "Long Set Beach (4K Beach)", coords: { lat: 10.67973, lng: 103.2817709 } },
+  { id: "place-4", name: "Coconut Beach", coords: { lat: 10.7050845, lng: 103.3132485 } },
+  { id: "place-5", name: "Sok San Village", coords: { lat: 10.708376, lng: 103.2300718 } },
+  { id: "place-6", name: "Prek Svay Primary School", coords: { lat: 10.7617187, lng: 103.2475865 } }
+];
+
+export const SEED_DRIVERS: Driver[] = [
+  { id: "drv-1", name: "Sophat K.", phone: "+855 96 234 5678", vehicle: "Blue tuk tuk · KR-0142", isOnline: true, location: near("koh_touch", 0.004, 0.002), ridesToday: 7, earnedToday: 38 },
+  { id: "drv-2", name: "Vannak P.", phone: "+855 88 765 4321", vehicle: "Red tuk tuk · KR-0087", isOnline: true, location: near("sok_san", -0.004, 0.006), ridesToday: 5, earnedToday: 31 },
+  { id: "drv-3", name: "Dara S.", phone: "+855 12 345 678", vehicle: "Green tuk tuk · KR-0203", isOnline: false, location: near("coconut_beach"), ridesToday: 0, earnedToday: 0 }
+];
+
+function pastRide(
+  id: string,
+  riderName: string,
+  from: ZoneId,
+  to: ZoneId,
+  driverId: string,
+  rest: Pick<Ride, "passengers" | "createdAt" | "rating">
+): Ride {
+  const fare = fareBetween(from, to);
+  if (fare === null) throw new Error(`Sample ride ${id} is between zones with no price`);
+  return {
+    id,
+    riderName,
+    riderPhone: "+855 96 123 4567",
+    pickup: { zoneId: from, coords: near(from) },
+    dropoff: { zoneId: to, coords: near(to) },
+    fare,
+    status: "completed",
+    driverId,
+    ...rest
+  };
+}
+
+export const SEED_RIDES: Ride[] = [
+  pastRide("RIDE-1003", "Sophie Martin", "koh_touch", "long_set", "drv-1", {
+    passengers: 2,
+    createdAt: "2026-12-31T05:30:00.000Z",
+    rating: { stars: 5, review: "Friendly driver, smooth ride to the beach." }
+  }),
+  pastRide("RIDE-1002", "Alexandre Dupont", "sok_san", "koh_touch", "drv-2", {
+    passengers: 3,
+    createdAt: "2026-12-31T03:05:00.000Z",
+    rating: { stars: 4 }
+  }),
+  pastRide("RIDE-1001", "Elena Rostova", "coconut_beach", "koh_touch", "drv-1", {
+    passengers: 1,
+    createdAt: "2026-12-30T11:40:00.000Z"
+  })
+];

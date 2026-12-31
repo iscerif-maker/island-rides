@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { Layer, Map, Marker, NavigationControl, Source, type MapRef } from "react-map-gl/maplibre";
+import "maplibre-gl/dist/maplibre-gl.css";
+// MapLibre's own setup step for Vite: the map is told where its worker file is.
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { ISLAND_BOUNDS, ZONES, zoneOutline } from "../data/zones";
+import type { Coords } from "../types";
+
+// A free OpenStreetMap style from OpenFreeMap. No key is needed.
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const BRAND = "#0f766e";
+
+const ZONES_GEOJSON = {
+  type: "FeatureCollection" as const,
+  features: ZONES.map((zone) => ({
+    type: "Feature" as const,
+    properties: { id: zone.id },
+    geometry: { type: "Polygon" as const, coordinates: [zoneOutline(zone)] }
+  }))
+};
+
+interface RideMapProps {
+  pickup?: Coords;
+  dropoff?: Coords;
+  tukTuks?: { id: string; coords: Coords; mine?: boolean }[];
+  /** Named places to show as small dots. */
+  places?: { id: string; coords: Coords; name: string; isNew?: boolean }[];
+  /** When given, a tap on the map calls this with the point tapped. */
+  onPick?: (coords: Coords) => void;
+}
+
+/** The real map of the island, with the village zones shaded and pins on top. It draws no routes. */
+export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick }: RideMapProps) {
+  const { t } = useTranslation();
+  const mapRef = useRef<MapRef>(null);
+
+  // Keep both pins in view. Runs again when the sheet grows or shrinks and the map changes size.
+  const showBothPins = useCallback(() => {
+    if (!pickup || !dropoff) return;
+    mapRef.current?.fitBounds(
+      [
+        [Math.min(pickup.lng, dropoff.lng), Math.min(pickup.lat, dropoff.lat)],
+        [Math.max(pickup.lng, dropoff.lng), Math.max(pickup.lat, dropoff.lat)]
+      ],
+      { padding: { top: 80, bottom: 50, left: 60, right: 60 }, maxZoom: 13, duration: 600 }
+    );
+  }, [pickup, dropoff]);
+  useEffect(showBothPins, [showBothPins]);
+
+  return (
+    <div role="region" aria-label={t("map.label")} className="h-full w-full">
+      <Map
+        ref={mapRef}
+        mapStyle={MAP_STYLE}
+        workerUrl={workerUrl}
+        attributionControl={{ compact: true }}
+        initialViewState={{ bounds: ISLAND_BOUNDS, fitBoundsOptions: { padding: 24 } }}
+        minZoom={9}
+        onLoad={showBothPins}
+        onResize={showBothPins}
+        cursor={onPick ? "crosshair" : "grab"}
+        onClick={onPick && ((event) => onPick({ lat: event.lngLat.lat, lng: event.lngLat.lng }))}
+      >
+        <NavigationControl position="top-right" showCompass={false} />
+
+        <Source id="zones" type="geojson" data={ZONES_GEOJSON}>
+          <Layer id="zones-fill" type="fill" paint={{ "fill-color": BRAND, "fill-opacity": 0.08 }} />
+          <Layer id="zones-edge" type="line" paint={{ "line-color": BRAND, "line-opacity": 0.5, "line-width": 1.5, "line-dasharray": [3, 2] }} />
+        </Source>
+
+        {tukTuks.map((tukTuk) => (
+          <Marker key={tukTuk.id} longitude={tukTuk.coords.lng} latitude={tukTuk.coords.lat}>
+            <div
+              role="img"
+              aria-label={t("map.tukTuk")}
+              className={`flex items-center justify-center rounded-full bg-white shadow-md ${
+                tukTuk.mine ? "h-10 w-10 border-2 border-accent text-xl" : "h-7 w-7 text-sm opacity-90"
+              }`}
+            >
+              🛺
+            </div>
+          </Marker>
+        ))}
+
+        {places.map((place) => (
+          // Saved places are plain dots, so many fit on the map; only the new one carries its name.
+          <Marker key={place.id} longitude={place.coords.lng} latitude={place.coords.lat} anchor={place.isNew ? "bottom" : "center"}>
+            {place.isNew ? (
+              <Pin label={place.name} colour="bg-neutral-900" round />
+            ) : (
+              <span role="img" aria-label={place.name} className="block h-3 w-3 rounded-full border-2 border-white bg-brand shadow" />
+            )}
+          </Marker>
+        ))}
+
+        {pickup && (
+          <Marker longitude={pickup.lng} latitude={pickup.lat} anchor="bottom">
+            <Pin label={t("map.pickup")} colour="bg-brand" round />
+          </Marker>
+        )}
+        {dropoff && (
+          <Marker longitude={dropoff.lng} latitude={dropoff.lat} anchor="bottom">
+            <Pin label={t("map.dropoff")} colour="bg-neutral-900" />
+          </Marker>
+        )}
+      </Map>
+    </div>
+  );
+}
+
+function Pin({ label, colour, round }: { label: string; colour: string; round?: boolean }) {
+  return (
+    <div className="flex flex-col items-center">
+      <span className={`${colour} rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow`}>{label}</span>
+      <span className={`${colour} h-3 w-0.5`} />
+      <span className={`${colour} h-3 w-3 border-2 border-white shadow ${round ? "rounded-full" : "rounded-xs"}`} />
+    </div>
+  );
+}

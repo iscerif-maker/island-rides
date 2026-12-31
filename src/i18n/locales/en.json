@@ -1,0 +1,193 @@
+{
+  "app": {
+    "name": "Island Rides",
+    "tagline": "Tuk tuks on Koh Rong"
+  },
+  "nav": {
+    "label": "Main",
+    "ride": "Ride",
+    "myRides": "My rides",
+    "operations": "Operations",
+    "places": "Places",
+    "language": "Language",
+    "switchRole": "Switch role"
+  },
+  "signIn": {
+    "title": "How are you using Island Rides?",
+    "devNote": "Development sign-in: there are no accounts yet.",
+    "rider": "I need a ride",
+    "driver": "I am a driver",
+    "admin": "I am an admin"
+  },
+  "zones": {
+    "koh_touch": "Koh Touch",
+    "long_set": "Long Set (4K Beach)",
+    "coconut_beach": "Coconut Beach",
+    "sok_san": "Sok San",
+    "prek_svay": "Prek Svay"
+  },
+  "status": {
+    "requested": "Finding a driver",
+    "driver_on_the_way": "Driver on the way",
+    "on_trip": "On the trip",
+    "completed": "Arrived",
+    "cancelled": "Cancelled"
+  },
+  "map": {
+    "label": "Map of Koh Rong",
+    "pickup": "Pickup",
+    "dropoff": "Destination",
+    "tukTuk": "Tuk tuk"
+  },
+  "common": {
+    "pickup": "Pickup",
+    "dropoff": "Destination",
+    "fare": "Fixed fare",
+    "payDriver": "Pay the driver directly, in cash or by scanning the driver's KHQR.",
+    "passengers_one": "{{count}} passenger",
+    "passengers_other": "{{count}} passengers",
+    "call": "Call {{name}}",
+    "whatsapp": "Message {{name}} on WhatsApp",
+    "rideRoute": "{{from}} to {{to}}"
+  },
+  "book": {
+    "title": "Where to?",
+    "choosePickup": "Search or tap the map",
+    "chooseDropoff": "Search or tap the map",
+    "search": {
+      "pickup": "Search for your pickup place",
+      "dropoff": "Search for a restaurant, bungalow, beach…"
+    },
+    "noPlaces": "No place with that name. Tap the map instead.",
+    "outsideZones": "Outside our areas",
+    "useMyLocation": "Use my location",
+    "locationFailed": "We could not get your location. Tap the map instead.",
+    "notePlaceholder": "Note for the driver, e.g. bungalow 4",
+    "passengers": "Passengers",
+    "fewerPassengers": "Fewer passengers",
+    "morePassengers": "More passengers",
+    "yourName": "Your name",
+    "phone": "Phone",
+    "detailsNeeded": "Add your name and phone so the driver can find you.",
+    "confirm": "Book tuk tuk · {{price}}",
+    "problem": {
+      "pickup_outside": "Your pickup is outside the areas our tuk tuks serve. The shaded circles on the map show them.",
+      "dropoff_outside": "Your destination is outside the areas our tuk tuks serve. The shaded circles on the map show them.",
+      "no_price": "There is no tuk tuk price between these two villages yet.",
+      "passengers": "A tuk tuk carries 1 to {{max}} passengers."
+    }
+  },
+  "track": {
+    "headline": {
+      "requested": "Finding you a tuk tuk…",
+      "driver_on_the_way": "Your driver is on the way",
+      "on_trip": "Enjoy the ride",
+      "completed": "You have arrived",
+      "cancelled": "Ride cancelled"
+    },
+    "breakdown": "Your first tuk tuk broke down. We are finding you another one.",
+    "bookAnother": "Book another ride",
+    "cancel": "Cancel ride",
+    "rateTitle": "How was your ride with {{name}}?",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "reviewPlaceholder": "Anything to add? (optional)",
+    "review": "Review",
+    "sendRating": "Send rating",
+    "rated": "You rated this ride {{count}} out of 5.",
+    "notFound": "We could not find that ride."
+  },
+  "report": {
+    "open": "Report a problem",
+    "label": "What happened?",
+    "send": "Send report",
+    "close": "Close",
+    "sent": "Thank you. Our team will read your report."
+  },
+  "places": {
+    "title": "Places",
+    "howTo": "Tap the spot on the map, type the name, then add it. Riders find it by name.",
+    "name": "Business or place name",
+    "add": "Add",
+    "newPoint": "New place",
+    "remove": "Remove {{name}}",
+    "problem": {
+      "point": "Tap the spot on the map first.",
+      "name": "Type the name of the place."
+    }
+  },
+  "myRides": {
+    "title": "My rides",
+    "empty": "You have not booked a ride yet.",
+    "bookFirst": "Book a ride"
+  },
+  "driver": {
+    "drivingAs": "Driving as",
+    "online": "You are online",
+    "offline": "You are offline",
+    "goOnline": "Go online",
+    "goOffline": "Go offline",
+    "ridesToday": "Rides today",
+    "earnedToday": "Earned today",
+    "requests": "Ride requests",
+    "offlineHint": "Go online to see ride requests.",
+    "noRequests": "No one is waiting for a ride right now.",
+    "rescue": "Rescue: the first tuk tuk broke down.",
+    "accept": "Accept ride",
+    "goToPickup": "Go to the pickup",
+    "onTrip": "On the trip",
+    "collect": "Collect {{price}} from the rider, in cash or with your KHQR.",
+    "startTrip": "Rider on board: start trip",
+    "finish": "Arrived: finish ride",
+    "giveBack": "Give ride back",
+    "breakdown": "Report breakdown",
+    "breakdownConfirm": "Report a breakdown? The ride goes to another driver.",
+    "shareLocation": "Share my live location",
+    "locationFailed": "We could not get your location."
+  },
+  "admin": {
+    "title": "Operations",
+    "subtitle": "Every ride, driver and report on the island.",
+    "reset": "Reset demo data",
+    "resetConfirm": "Put back the sample rides and drivers? Everything booked in this browser is removed.",
+    "kpi": {
+      "rides": "Rides",
+      "active": "Active now",
+      "fares": "Fares (completed)",
+      "driversOnline": "Drivers online"
+    },
+    "rides": "Rides",
+    "drivers": "Drivers",
+    "reports": "Reports",
+    "noReports": "No reports.",
+    "reportBy": {
+      "rider": "Rider",
+      "driver": "Driver"
+    },
+    "col": {
+      "ride": "Ride",
+      "booked": "Booked",
+      "rider": "Rider",
+      "route": "Route",
+      "driver": "Driver",
+      "fare": "Fare",
+      "status": "Status",
+      "tukTuk": "Tuk tuk",
+      "now": "Now",
+      "ridesToday": "Rides today",
+      "earnedToday": "Earned today",
+      "from": "From",
+      "sent": "Sent",
+      "report": "Report"
+    },
+    "noDriver": "None yet",
+    "driverFree": "Free",
+    "driverOffline": "Offline",
+    "driverOnRide": "On {{ride}}",
+    "openRide": "Open {{ride}}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Back to booking"
+  }
+}

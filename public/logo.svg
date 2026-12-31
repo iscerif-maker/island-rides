@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Island Rides">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <circle cx="386" cy="132" r="46" fill="#f59e0b"/>
+  <!-- canopy -->
+  <path d="M112 196c0-22 18-40 40-40h168c40 0 76 26 88 64l6 20H112z" fill="#fff"/>
+  <!-- posts -->
+  <rect x="124" y="232" width="18" height="76" fill="#fff"/>
+  <rect x="262" y="232" width="18" height="76" fill="#fff"/>
+  <!-- body -->
+  <path d="M96 300h300c22 0 40 18 40 40v24H96z" fill="#fff"/>
+  <!-- seat -->
+  <rect x="160" y="262" width="84" height="26" rx="13" fill="#99f6e4"/>
+  <!-- wheels -->
+  <circle cx="164" cy="372" r="44" fill="#0f766e"/>
+  <circle cx="164" cy="372" r="28" fill="#fff"/>
+  <circle cx="164" cy="372" r="10" fill="#f59e0b"/>
+  <circle cx="372" cy="372" r="44" fill="#0f766e"/>
+  <circle cx="372" cy="372" r="28" fill="#fff"/>
+  <circle cx="372" cy="372" r="10" fill="#f59e0b"/>
+  <!-- sea -->
+  <path d="M64 440c32-20 64-20 96 0s64 20 96 0 64-20 96 0 64 20 96 0" fill="none" stroke="#99f6e4" stroke-width="14" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,33 @@
+import { createBrowserRouter, Navigate } from "react-router";
+import { AppLayout } from "./components/AppLayout";
+import { AdminPage } from "./features/admin/AdminPage";
+import { PlacesPage } from "./features/admin/PlacesPage";
+import { DriverPage } from "./features/driver/DriverPage";
+import { BookRidePage } from "./features/rider/BookRidePage";
+import { MyRidesPage } from "./features/rider/MyRidesPage";
+import { RideTrackerPage } from "./features/rider/RideTrackerPage";
+import { SignInPage } from "./features/signIn/SignInPage";
+
+/** Every address in the app. Each role has its own branch, and its layout sends other roles away. */
+export const router = createBrowserRouter([
+  { path: "/", element: <SignInPage /> },
+  {
+    path: "/rider",
+    element: <AppLayout role="rider" />,
+    children: [
+      { index: true, element: <BookRidePage /> },
+      { path: "rides", element: <MyRidesPage /> },
+      { path: "rides/:rideId", element: <RideTrackerPage /> }
+    ]
+  },
+  { path: "/driver", element: <AppLayout role="driver" />, children: [{ index: true, element: <DriverPage /> }] },
+  {
+    path: "/admin",
+    element: <AppLayout role="admin" />,
+    children: [
+      { index: true, element: <AdminPage /> },
+      { path: "places", element: <PlacesPage /> }
+    ]
+  },
+  { path: "*", element: <Navigate to="/" replace /> }
+]);

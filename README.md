@@ -1,117 +1,71 @@
+# Island Rides
 
-# 🐼 Island Panda — Island Food Delivery MVP
+Book a tuk tuk on Koh Rong. A phone-first web app that can be added to the home screen.
 
-A streamlined, essential-only food delivery platform built specifically for small island logistics. It captures the authentic Foodpanda design language (signature pink #D70F64, bottom sheets, progress steppers, item modifiers) while eliminating corporate enterprise bloat and addressing real island constraints.
+## Run it
 
----
-
-## 🌴 Island-First Logistics Features
-
-1. **Landmark & Bungalow-First Addressing**:
-   - Traditional street numbers rarely exist on islands.
-   - Customers provide detailed bungalow/resort notes (*"Bungalow #4 at Moonlight Resort, past the dive shop, red hammock on porch"*).
-2. **Interactive Island Pin Drop**:
-   - Customers drop their exact pin on the island map canvas (covering beaches, walking paths, and piers).
-3. **Audio Kitchen Chime (Web Audio API)**:
-   - Synthesizes a crisp, repeating two-tone doorbell chime when an order arrives so kitchen staff can hear it over cooking noise without relying on external media files.
-4. **WhatsApp Communication Bridge**:
-   - One-tap links directly from the driver and customer screens to open WhatsApp with pre-filled order context.
-5. **Cash on Delivery (COD) & Instant QR Scan**:
-   - Tailored for island payment realities: cash collected by scooter couriers or instant bank QR scans upon delivery.
-6. **Multi-Role Realtime Switcher**:
-   - Seamless top navigation bar to switch between **Customer**, **Restaurant Kitchen**, **Driver**, and **Admin** personas in real time, or test synchronized across multiple open browser tabs.
-
----
-
-## 👥 The 3 Essential Portals
-
-### 1. Customer Portal (Customer)
-- **Restaurant Directory**: Browse island restaurants, cuisines, delivery time estimates (25-35 min), and delivery fees ($1.50).
-- **Interactive Island Map**: View locations of all open restaurants and piers.
-- **Restaurant Menu & Dish Customizer**: Foodpanda-style bottom modal sheet with modifiers (spice level, choice of protein, sides) and special instructions.
-- **Basket & Island Checkout**: Drop delivery pin on beach map, input bungalow directions, select COD or Bank QR.
-- **4-Step Live Order Tracker**:
-  1. *Order Placed* (Sent to kitchen)
-  2. *In the Kitchen* (Cooking with estimated prep timer)
-  3. *Out for Delivery* (Scooter animated en route with driver card & WhatsApp link)
-  4. *Delivered!*
-
-### 2. Restaurant / Kitchen Portal (Kitchen)
-- **Incoming Orders Alert**: Audible chime and high-contrast kitchen ticket.
-- **Accept Order**: Quick prep-time selection (15 min, 20 min, 30 min).
-- **Kitchen Display**: Mark **"Food is Ready for Driver Pickup"**.
-- **Instant Stock Manager**: 1-tap toggles to mark any item (e.g. fresh catch or coconut) **In Stock** or **Sold Out Today**.
-
-### 3. Driver / Courier Portal (Driver)
-- **Courier Profile & Daily Earnings**: Shows deliveries completed today and cash earnings tally.
-- **Available Delivery Pool**: First-come, first-served feed of ready orders with pickup restaurant, customer landmark, and payout amount.
-- **2-Step Mission Execution**:
-  - *Step 1*: Navigate to restaurant & check off dishes with kitchen -> tap **"Order Collected"**.
-  - *Step 2*: Navigate to customer bungalow pin, view landmark directions, direct WhatsApp button, collect cash -> tap **"Confirm Delivered & Paid"**.
-
-### 4. Admin Portal (Admin)
-- Master ledger of all island orders, gross merchandise value, driver fleet statuses, and a 1-click test order generator.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React 19, TypeScript, Tailwind CSS, Lucide React, Vite 7.
-- **Theme**: Foodpanda Pink (#D70F64), warm neutral background (#F7F7F7), rounded-2xl cards.
-- **Audio**: Web Audio API oscillator synthesis for kitchen alerts.
-- **Real-time Sync**: Multi-tab BroadcastChannel + WebSocket & REST Express server.
-- **Zero Heavy External Frameworks**: 100% standalone, no dependencies on proprietary frameworks.
-
----
-
-## 🚀 Running the App
-
-You need [Bun](https://bun.sh) 1.3 (the version is pinned in `package.json`)
-and Node.js 26 (see `.nvmrc`).
-
-Install the packages:
+You need [Bun](https://bun.sh) 1.3 or newer.
 
 ```bash
 bun install
 ```
 
-Start the development server (Vite prints the address, normally
-http://localhost:5173):
-
 ```bash
 bun run dev
 ```
 
-Check the types and run the tests:
+Open the address it prints. To try it on a phone on the same Wi-Fi, run `bun run dev --host` and open the "Network" address.
 
-```bash
-bun run typecheck
-```
+Other commands: `bun run typecheck`, `bun test`, `bun run build`.
 
-```bash
-bun test
-```
+## How it works
 
-Build for production (the result goes to `dist/`):
+- **Start screen**: pick rider, driver or admin with a button. This is for development only; there are no accounts yet.
+- **Rider**: search a place by name or tap the map for pickup and destination, see the fixed fare, book, follow the ride, rate it.
+- **Driver**: go online, accept a request, start the trip, finish it. Can give a ride back or report a breakdown.
+- **Admin**: sees reports, rides and drivers, and keeps the list of places (tap the map, type the name, add).
+- **Payment**: none in the app. The rider pays the driver directly, in cash or with the driver's own KHQR.
+- **Reports**: a rider or driver can report a problem with a ride. Staff read reports in admin and deal with them by hand.
 
-```bash
-bun run build
-```
+## Zones and prices
 
-Start the full server, which serves the built app and the live order
-channel at http://localhost:3040:
+The island is split into village zones. A ride costs one fixed price inside a zone, and one fixed price between each pair of zones. Nothing is measured on the map's roads, and the app gives no directions.
 
-```bash
-bun run server
-```
+**Edit zones and prices in `src/data/zones.ts`.** The prices there are placeholders, and so are most zone sizes.
 
-## ⚙️ Settings
+A pin outside every zone cannot be booked yet.
 
-Copy `.env.example` to `.env` and fill in your own Supabase project details.
-Never commit `.env`. `supabase-setup.sql` creates the storage and tables the
-app expects.
+## Where things are
 
-## 📄 More
+| Folder | What is in it |
+| --- | --- |
+| `src/router.tsx` | Every address in the app: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/places` |
+| `src/features/` | The screens, one folder per role |
+| `src/components/` | Parts shared by screens: the map, the map-and-sheet layout, the ride summary |
+| `src/managers/` | The rules: `rideManager.ts` (who may do what to a ride) and `placeManager.ts` |
+| `src/stores/` | The data, saved in the browser with Zustand |
+| `src/data/` | Zones, prices and the sample data |
+| `src/i18n/locales/` | All text, one file per language: `en.json`, `km.json` |
+| `src/tests/` | Tests for zones, fares, ride rules and places |
 
-The requirements and the list of what is still missing before real use are in
-`docs/requirements/`.
+## Languages
+
+Every piece of text is in `src/i18n/locales/`. To add a language, copy `en.json`, translate it, and add it to the list in `src/i18n/index.ts`. A test checks that Khmer has every message English has.
+
+The Khmer text was written by an AI and needs checking by a native speaker.
+
+## Map
+
+The map is OpenStreetMap data served by [OpenFreeMap](https://openfreemap.org) and drawn with MapLibre. It needs no key. Map data © OpenStreetMap contributors.
+
+## Home screen app
+
+`public/logo.svg` is the one logo file. Icons and iPhone splash screens are generated from it at build time (`pwa-assets.config.ts`). The service worker and manifest come from `vite-plugin-pwa` (`vite.config.ts`).
+
+Installing to the home screen and "Use my location" only work over HTTPS (or on `localhost`).
+
+## Not real yet
+
+- No server and no accounts: everything is saved in the browser of one phone, so a booking on one phone does not reach a driver on another phone.
+- The people and past rides are made-up samples.
+- A tuk tuk on the map is where its driver last tapped "Share my live location", or where their last ride ended.

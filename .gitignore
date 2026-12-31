@@ -9,8 +9,9 @@
 # Dependencies
 node_modules/
 
-# Production build output
+# Build output
 dist/
+dev-dist/
 
 # Logs
 *.log
