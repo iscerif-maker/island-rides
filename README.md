@@ -85,9 +85,9 @@ Google sign-in runs through the Firebase project `qr-tour-booking` (`firebase.js
 
 ## Publishing
 
-**Not published yet, and the workflow is switched off on GitHub.** The plan is GitHub Pages from this repository (`iscerif-maker/island-rides`) once it is public, at the custom domain `kohrong.taxi` (registered at Namecheap).
+**Published at `kohrong.taxi`** by GitHub Pages, from this public repository (`iscerif-maker/island-rides`). Every push to `main` republishes after its checks pass.
 
-To go live, the repository's owner does this once on GitHub: make the repository public (Settings → General → Danger Zone), set Settings → Pages → Source to "GitHub Actions", enter `kohrong.taxi` as the custom domain there, and switch the "Publish to GitHub Pages" workflow back on under Actions. At Namecheap, the domain's Advanced DNS needs GitHub's four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `CNAME` for `www` pointing at `iscerif-maker.github.io`, in place of the parking records. Then tick "Enforce HTTPS" on the Pages screen once GitHub offers it.
+How it is set up: the repository's Settings → Pages has Source "GitHub Actions" and the custom domain `kohrong.taxi`. The domain is registered at Namecheap, where its Advanced DNS has GitHub's four `A` records for `@` (`185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and a `CNAME` for `www` pointing at `iscerif-maker.github.io`. "Enforce HTTPS" on the Pages screen is to be ticked once GitHub has issued the certificate. After the custom domain changes, the site must be republished, because the folder it is served from changes.
 
 `.github/workflows/pages.yml` type-checks, tests, builds and publishes the app to GitHub Pages on every push to `main`, following Vite's guide for GitHub Pages. The build is told the folder the site lives in (`--base`), and everything else follows it. GitHub Pages serves plain files, so the app's addresses sit after a `#` (`/#/rider`, `/#/admin/zones`), using React Router's hash router. The published site is public to anyone with its address.
 
