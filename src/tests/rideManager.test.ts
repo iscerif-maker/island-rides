@@ -11,9 +11,9 @@ import {
   releaseRide,
   reportBreakdown,
   resetDemoData,
-  setDriverOnline,
   startTrip
 } from "../managers/rideManager";
+import { setDriverOnline } from "../managers/driverManager";
 import { useDriversStore } from "../stores/driversStore";
 import { useRidesStore } from "../stores/ridesStore";
 

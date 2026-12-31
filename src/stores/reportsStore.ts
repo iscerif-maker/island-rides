@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { nextId } from "./nextId";
 import { syncAcrossTabs } from "./syncAcrossTabs";
 
 export interface Report {
@@ -23,7 +24,10 @@ export const useReportsStore = create<ReportsState>()(
       reports: [],
       add: (report) =>
         set((s) => ({
-          reports: [{ ...report, id: crypto.randomUUID(), createdAt: new Date().toISOString() }, ...s.reports]
+          reports: [
+            { ...report, id: nextId("REPORT-", s.reports.map((r) => r.id)), createdAt: new Date().toISOString() },
+            ...s.reports
+          ]
         }))
     }),
     { name: "island-rides.reports.v1" }

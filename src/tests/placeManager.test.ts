@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { addPlace, searchPlaces } from "../managers/placeManager";
+import { addPlace, removePlace, searchPlaces } from "../managers/placeManager";
+import { sendReport } from "../managers/reportManager";
 import { resetDemoData } from "../managers/rideManager";
 import { usePlacesStore } from "../stores/placesStore";
+import { useReportsStore } from "../stores/reportsStore";
 
 const point = { lat: 10.7, lng: 103.25 };
 const places = () => usePlacesStore.getState().places;
@@ -19,6 +21,30 @@ describe("adding a place", () => {
     expect(addPlace("  Sunset Cafe ", point)).toBeNull();
     expect(places()).toHaveLength(before + 1);
     expect(places().at(-1)).toMatchObject({ name: "Sunset Cafe", coords: point });
+  });
+
+  test("works on a plain http page, where the browser has no crypto.randomUUID", () => {
+    const randomUUID = crypto.randomUUID;
+    // @ts-expect-error a phone on the Wi-Fi address has no randomUUID
+    crypto.randomUUID = undefined;
+    try {
+      expect(addPlace("Palm Beach Bungalows", point)).toBeNull();
+      expect(sendReport("RIDE-1001", "rider", "Driver was late")).toBe(true);
+    } finally {
+      crypto.randomUUID = randomUUID;
+    }
+    expect(places().at(-1)?.name).toBe("Palm Beach Bungalows");
+    expect(useReportsStore.getState().reports[0].text).toBe("Driver was late");
+  });
+
+  test("each new place gets its own id, and can be removed", () => {
+    addPlace("One", point);
+    addPlace("Two", point);
+    const [one, two] = places().slice(-2);
+    expect(one.id).not.toBe(two.id);
+    removePlace(one.id);
+    expect(places().map((p) => p.name)).not.toContain("One");
+    expect(places().map((p) => p.name)).toContain("Two");
   });
 });
 

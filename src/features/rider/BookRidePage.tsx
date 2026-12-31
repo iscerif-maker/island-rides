@@ -8,6 +8,7 @@ import { MAX_PASSENGERS, zoneAt } from "../../data/zones";
 import { useFormat } from "../../i18n/useFormat";
 import { searchPlaces } from "../../managers/placeManager";
 import { BookingError, type BookingProblem, bookRide, quoteRide } from "../../managers/rideManager";
+import { saveRiderDetails } from "../../managers/riderManager";
 import { useDriversStore } from "../../stores/driversStore";
 import { usePlacesStore } from "../../stores/placesStore";
 import { useRiderStore } from "../../stores/riderStore";
@@ -20,7 +21,7 @@ export function BookRidePage() {
   const { t } = useTranslation();
   const { money } = useFormat();
   const navigate = useNavigate();
-  const { profile, setDetails } = useRiderStore();
+  const profile = useRiderStore((s) => s.profile);
   const drivers = useDriversStore((s) => s.drivers);
   const places = usePlacesStore((s) => s.places);
   const [search, setSearch] = useState("");
@@ -212,7 +213,7 @@ export function BookRidePage() {
                 type="text"
                 autoComplete="name"
                 value={profile.name}
-                onChange={(event) => setDetails({ name: event.target.value, phone: profile.phone })}
+                onChange={(event) => saveRiderDetails({ name: event.target.value, phone: profile.phone })}
                 placeholder={t("book.yourName")}
                 aria-label={t("book.yourName")}
                 className="field"
@@ -221,7 +222,7 @@ export function BookRidePage() {
                 type="tel"
                 autoComplete="tel"
                 value={profile.phone}
-                onChange={(event) => setDetails({ name: profile.name, phone: event.target.value })}
+                onChange={(event) => saveRiderDetails({ name: profile.name, phone: event.target.value })}
                 placeholder={t("book.phone")}
                 aria-label={t("book.phone")}
                 className="field"

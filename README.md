@@ -42,11 +42,11 @@ A pin outside every zone cannot be booked yet.
 | `src/router.tsx` | Every address in the app: `/`, `/rider`, `/rider/rides`, `/rider/rides/:rideId`, `/driver`, `/admin`, `/admin/places` |
 | `src/features/` | The screens, one folder per role |
 | `src/components/` | Parts shared by screens: the map, the map-and-sheet layout, the ride summary |
-| `src/managers/` | The rules: `rideManager.ts` (who may do what to a ride) and `placeManager.ts` |
+| `src/managers/` | The rules, one file per subject: rides, drivers, riders, places, reports. Screens change data only through these, so a database can replace the browser storage without touching the screens |
 | `src/stores/` | The data, saved in the browser with Zustand |
 | `src/data/` | Zones, prices and the sample data |
 | `src/i18n/locales/` | All text, one file per language: `en.json`, `km.json` |
-| `src/tests/` | Tests for zones, fares, ride rules and places |
+| `src/tests/` | Tests for zones, fares, ride rules, places, reports and the admin's data |
 
 ## Languages
 

@@ -1,7 +1,12 @@
 import { usePlacesStore } from "../stores/placesStore";
 import type { Coords, Place } from "../types";
 
-/** The rules for the list of places riders can search. */
+/**
+ * The rules for the list of places riders can search.
+ *
+ * Screens read data from the stores and change it only through managers, so moving the data
+ * to a database later changes the stores and managers, not the screens.
+ */
 
 export type PlaceProblem = "name" | "point";
 
@@ -11,6 +16,10 @@ export function addPlace(name: string, coords: Coords | undefined): PlaceProblem
   if (!name.trim()) return "name";
   usePlacesStore.getState().add({ name: name.trim(), coords });
   return null;
+}
+
+export function removePlace(placeId: string) {
+  usePlacesStore.getState().remove(placeId);
 }
 
 /** The places whose name contains what the rider typed, best first, at most `limit`. */

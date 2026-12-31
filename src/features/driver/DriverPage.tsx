@@ -6,7 +6,8 @@ import { ReportProblem } from "../../components/ReportProblem";
 import { RideMap } from "../../components/RideMap";
 import { RideSummary } from "../../components/RideSummary";
 import { useFormat } from "../../i18n/useFormat";
-import { acceptRide, completeRide, releaseRide, reportBreakdown, setDriverOnline, startTrip } from "../../managers/rideManager";
+import { setDriverOnline, shareDriverLocation, switchDriver } from "../../managers/driverManager";
+import { acceptRide, completeRide, releaseRide, reportBreakdown, startTrip } from "../../managers/rideManager";
 import { useDriversStore } from "../../stores/driversStore";
 import { activeRideOf, useRidesStore } from "../../stores/ridesStore";
 import type { Driver, Ride } from "../../types";
@@ -14,7 +15,8 @@ import type { Driver, Ride } from "../../types";
 /** The driver's one screen: go online, take a request, then one big button per step of the ride. */
 export function DriverPage() {
   const { t } = useTranslation();
-  const { drivers, currentDriverId, setCurrentDriver } = useDriversStore();
+  const drivers = useDriversStore((s) => s.drivers);
+  const currentDriverId = useDriversStore((s) => s.currentDriverId);
   const rides = useRidesStore((s) => s.rides);
   const driver = drivers.find((d) => d.id === currentDriverId) ?? drivers[0];
   const ride = activeRideOf(driver.id, rides);
@@ -51,7 +53,7 @@ export function DriverPage() {
             {t("driver.drivingAs")}
             <select
               value={driver.id}
-              onChange={(event) => setCurrentDriver(event.target.value)}
+              onChange={(event) => switchDriver(event.target.value)}
               className="h-10 rounded-full border border-neutral-300 bg-white px-3 text-sm font-bold text-neutral-900"
             >
               {drivers.map((d) => (
@@ -71,14 +73,13 @@ export function DriverPage() {
 function Today({ driver }: { driver: Driver }) {
   const { t } = useTranslation();
   const { money } = useFormat();
-  const patchDriver = useDriversStore((s) => s.patch);
   const [locationFailed, setLocationFailed] = useState(false);
 
   const shareLocation = () => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocationFailed(false);
-        patchDriver(driver.id, { location: { lat: position.coords.latitude, lng: position.coords.longitude } });
+        shareDriverLocation(driver.id, { lat: position.coords.latitude, lng: position.coords.longitude });
       },
       () => setLocationFailed(true)
     );

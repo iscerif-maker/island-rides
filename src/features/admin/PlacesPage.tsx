@@ -4,14 +4,14 @@ import { useTranslation } from "react-i18next";
 import { MapScreen } from "../../components/MapScreen";
 import { RideMap } from "../../components/RideMap";
 import { zoneAt } from "../../data/zones";
-import { type PlaceProblem, addPlace } from "../../managers/placeManager";
+import { type PlaceProblem, addPlace, removePlace } from "../../managers/placeManager";
 import { usePlacesStore } from "../../stores/placesStore";
 import type { Coords } from "../../types";
 
 /** Staff add the businesses riders can search for: tap the spot on the map, type the name, add. */
 export function PlacesPage() {
   const { t } = useTranslation();
-  const { places, remove } = usePlacesStore();
+  const places = usePlacesStore((s) => s.places);
   const [point, setPoint] = useState<Coords>();
   const [name, setName] = useState("");
   const [problem, setProblem] = useState<PlaceProblem | null>(null);
@@ -75,7 +75,7 @@ export function PlacesPage() {
               </div>
               <button
                 type="button"
-                onClick={() => remove(place.id)}
+                onClick={() => removePlace(place.id)}
                 aria-label={t("places.remove", { name: place.name })}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-rose-800"
               >

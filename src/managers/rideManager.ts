@@ -1,6 +1,7 @@
 import { MAX_PASSENGERS, type ZoneId, fareBetween, zoneAt } from "../data/zones";
 import { SEED_DRIVERS, SEED_PLACES, SEED_RIDER, SEED_RIDES } from "../data/seed";
 import { useDriversStore } from "../stores/driversStore";
+import { nextId } from "../stores/nextId";
 import { usePlacesStore } from "../stores/placesStore";
 import { useReportsStore } from "../stores/reportsStore";
 import { useRiderStore } from "../stores/riderStore";
@@ -62,9 +63,8 @@ export function bookRide(request: RideRequest): Ride {
   }
 
   const { rides, add } = useRidesStore.getState();
-  const lastNumber = Math.max(1000, ...rides.map((r) => Number(r.id.replace("RIDE-", "")) || 0));
   const ride: Ride = {
-    id: `RIDE-${lastNumber + 1}`,
+    id: nextId("RIDE-", rides.map((r) => r.id), 1000),
     riderName: request.riderName,
     riderPhone: request.riderPhone,
     pickup: { coords: request.pickup, zoneId: quote.pickupZoneId },
@@ -91,13 +91,6 @@ export function cancelRide(rideId: string): boolean {
 export function rateRide(rideId: string, stars: number, review?: string): boolean {
   if (getRide(rideId).status !== "completed" || !Number.isInteger(stars) || stars < 1 || stars > 5) return false;
   useRidesStore.getState().patch(rideId, { rating: { stars, review: review?.trim() || undefined } });
-  return true;
-}
-
-/** A driver can go offline only between rides. */
-export function setDriverOnline(driverId: string, isOnline: boolean): boolean {
-  if (!isOnline && activeRideOf(driverId, useRidesStore.getState().rides)) return false;
-  useDriversStore.getState().patch(driverId, { isOnline });
   return true;
 }
 

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Flag } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useReportsStore, type Report } from "../stores/reportsStore";
+import { sendReport } from "../managers/reportManager";
+import type { Report } from "../stores/reportsStore";
 
 /** Lets a rider or a driver tell staff about a problem with a ride. Staff read reports by hand. */
 export function ReportProblem({ rideId, by }: { rideId: string; by: Report["by"] }) {
   const { t } = useTranslation();
-  const addReport = useReportsStore((s) => s.add);
   const [step, setStep] = useState<"closed" | "open" | "sent">("closed");
   const [text, setText] = useState("");
 
@@ -36,8 +36,7 @@ export function ReportProblem({ rideId, by }: { rideId: string; by: Report["by"]
       className="space-y-2 rounded-2xl bg-neutral-100 p-3"
       onSubmit={(event) => {
         event.preventDefault();
-        addReport({ rideId, by, text: text.trim() });
-        setStep("sent");
+        if (sendReport(rideId, by, text)) setStep("sent");
       }}
     >
       <label htmlFor={`report-${rideId}`} className="block text-sm font-bold">
