@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Polygon } from "geojson";
 import type { GeolocateControl as GeolocateControlInstance } from "maplibre-gl";
-import { GeolocateControl, Layer, Map, Marker, NavigationControl, Source, type MapRef } from "react-map-gl/maplibre";
+import {
+  GeolocateControl,
+  Layer,
+  Map,
+  Marker,
+  NavigationControl,
+  Popup,
+  Source,
+  type MapLayerMouseEvent,
+  type MapRef
+} from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre's own setup step for Vite: the map is told where its worker file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
@@ -13,6 +23,9 @@ import type { Coords } from "../types";
 // A free OpenStreetMap style from OpenFreeMap. No key is needed.
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const BRAND = "#0f766e";
+
+/** Room left around the island. More at the bottom, where the sheet's edge and the map credit sit. */
+const ISLAND_PADDING = { top: 24, left: 24, right: 24, bottom: 60 };
 
 /** The map cannot be dragged or zoomed out past this box, so nobody gets lost at sea. */
 const AROUND_ISLAND: [number, number, number, number] = [
@@ -42,6 +55,24 @@ const placesGeoJson = (places: { coords: Coords; name: string }[]) => ({
   }))
 });
 
+/** How far, in screen pixels, a mouse or finger may be from a dot and still count as on it. */
+const REACH = 14;
+
+/** The saved place whose dot is under, or a finger's width from, a mouse or tap event, if any. */
+function placeUnder(event: MapLayerMouseEvent): { name: string; coords: Coords } | null {
+  const { x, y } = event.point;
+  const [feature] = event.target.queryRenderedFeatures(
+    [
+      [x - REACH, y - REACH],
+      [x + REACH, y + REACH]
+    ],
+    { layers: ["places-dot"] }
+  );
+  if (feature?.geometry.type !== "Point") return null;
+  const [lng, lat] = feature.geometry.coordinates;
+  return { name: String(feature.properties.name), coords: { lat, lng } };
+}
+
 interface RideMapProps {
   pickup?: Coords;
   dropoff?: Coords;
@@ -62,17 +93,28 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, on
   const { t } = useTranslation();
   const mapRef = useRef<MapRef>(null);
   const locateRef = useRef<GeolocateControlInstance>(null);
+  /** The saved place under the mouse or the last tap; its name shows in a small bubble. */
+  const [namedPlace, setNamedPlace] = useState<{ name: string; coords: Coords } | null>(null);
 
-  // Keep both pins in view. Runs again when the sheet grows or shrinks and the map changes size.
+  const savedPlaces = useMemo(() => placesGeoJson(places.filter((place) => !place.isNew)), [places]);
+
+  /** True once the person has dragged or zoomed the map, or the map has homed in on their location. */
+  const movedRef = useRef(false);
+
+  // Keep the right thing in view: both pins once there are two, otherwise the whole island until
+  // the person moves the map. Runs again when the sheet grows or shrinks and the map changes size.
   const showBothPins = useCallback(() => {
-    if (!pickup || !dropoff) return;
-    mapRef.current?.fitBounds(
-      [
-        [Math.min(pickup.lng, dropoff.lng), Math.min(pickup.lat, dropoff.lat)],
-        [Math.max(pickup.lng, dropoff.lng), Math.max(pickup.lat, dropoff.lat)]
-      ],
-      { padding: { top: 80, bottom: 50, left: 60, right: 60 }, maxZoom: 13, duration: 600 }
-    );
+    if (pickup && dropoff) {
+      mapRef.current?.fitBounds(
+        [
+          [Math.min(pickup.lng, dropoff.lng), Math.min(pickup.lat, dropoff.lat)],
+          [Math.max(pickup.lng, dropoff.lng), Math.max(pickup.lat, dropoff.lat)]
+        ],
+        { padding: { top: 80, bottom: 50, left: 60, right: 60 }, maxZoom: 13, duration: 600 }
+      );
+    } else if (!movedRef.current) {
+      mapRef.current?.fitBounds(ISLAND_BOUNDS, { padding: ISLAND_PADDING, duration: 0 });
+    }
   }, [pickup, dropoff]);
   useEffect(showBothPins, [showBothPins]);
 
@@ -83,16 +125,33 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, on
         mapStyle={MAP_STYLE}
         workerUrl={workerUrl}
         attributionControl={{ compact: true }}
-        initialViewState={{ bounds: ISLAND_BOUNDS, fitBoundsOptions: { padding: 28 } }}
+        initialViewState={{ bounds: ISLAND_BOUNDS, fitBoundsOptions: { padding: ISLAND_PADDING } }}
         maxBounds={AROUND_ISLAND}
         onLoad={() => {
           showBothPins();
           locateRef.current?.trigger();
         }}
         onResize={showBothPins}
-        cursor={onPick ? "crosshair" : "grab"}
-        onClick={onPick && ((event) => onPick({ lat: event.lngLat.lat, lng: event.lngLat.lng }))}
+        onMoveStart={(event) => {
+          if (event.originalEvent) movedRef.current = true;
+        }}
+        cursor={namedPlace ? "pointer" : onPick ? "crosshair" : "grab"}
+        onMouseMove={(event) => setNamedPlace(placeUnder(event))}
+        onClick={(event) => {
+          // A tap on a saved place names it (a phone has no hover); a tap anywhere else picks that point.
+          const place = placeUnder(event);
+          setNamedPlace(place);
+          if (!place) onPick?.({ lat: event.lngLat.lat, lng: event.lngLat.lng });
+        }}
       >
+        {namedPlace && (
+          <Popup longitude={namedPlace.coords.lng} latitude={namedPlace.coords.lat} anchor="bottom" offset={10} closeButton={false} closeOnClick={false}
+            className="place-bubble"
+          >
+            <span className="text-sm font-bold text-neutral-900">{namedPlace.name}</span>
+          </Popup>
+        )}
+
         <NavigationControl position="top-right" showCompass={false} />
         {onLocate && (
           <GeolocateControl
@@ -100,7 +159,10 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, on
             position="top-right"
             positionOptions={{ enableHighAccuracy: true }}
             fitBoundsOptions={{ maxZoom: 15 }}
-            onGeolocate={(event) => onLocate({ lat: event.coords.latitude, lng: event.coords.longitude })}
+            onGeolocate={(event) => {
+              movedRef.current = true;
+              onLocate({ lat: event.coords.latitude, lng: event.coords.longitude });
+            }}
           />
         )}
 
@@ -130,12 +192,15 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, on
 
         {/* Saved places: every dot always shows; a name shows above its dot wherever it fits
             without covering another name, so more names appear as the map is zoomed in. */}
-        <Source id="places" type="geojson" data={placesGeoJson(places.filter((place) => !place.isNew))}>
+        <Source id="places" type="geojson" data={savedPlaces}>
           <Layer
             id="places-dot"
             type="circle"
             paint={{ "circle-radius": 5, "circle-color": BRAND, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 }}
           />
+        </Source>
+        {/* The names have a source of their own, so the dots do not wait for the map's fonts. */}
+        <Source id="place-names" type="geojson" data={savedPlaces}>
           <Layer
             id="places-name"
             type="symbol"
