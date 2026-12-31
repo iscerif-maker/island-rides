@@ -20,11 +20,20 @@ const ZONES_GEOJSON = {
   }))
 };
 
+const placesGeoJson = (places: { coords: Coords; name: string }[]) => ({
+  type: "FeatureCollection" as const,
+  features: places.map((place) => ({
+    type: "Feature" as const,
+    properties: { name: place.name },
+    geometry: { type: "Point" as const, coordinates: [place.coords.lng, place.coords.lat] }
+  }))
+});
+
 interface RideMapProps {
   pickup?: Coords;
   dropoff?: Coords;
   tukTuks?: { id: string; coords: Coords; mine?: boolean }[];
-  /** Named places to show as small dots. */
+  /** Named places to show as dots with their names. The one marked `isNew` is drawn as a pin. */
   places?: { id: string; coords: Coords; name: string; isNew?: boolean }[];
   /** When given, a tap on the map calls this with the point tapped. */
   onPick?: (coords: Coords) => void;
@@ -83,16 +92,36 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick }: 
           </Marker>
         ))}
 
-        {places.map((place) => (
-          // Saved places are plain dots, so many fit on the map; only the new one carries its name.
-          <Marker key={place.id} longitude={place.coords.lng} latitude={place.coords.lat} anchor={place.isNew ? "bottom" : "center"}>
-            {place.isNew ? (
+        {/* Saved places: every dot always shows; a name shows above its dot wherever it fits
+            without covering another name, so more names appear as the map is zoomed in. */}
+        <Source id="places" type="geojson" data={placesGeoJson(places.filter((place) => !place.isNew))}>
+          <Layer
+            id="places-dot"
+            type="circle"
+            paint={{ "circle-radius": 5, "circle-color": BRAND, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 }}
+          />
+          <Layer
+            id="places-name"
+            type="symbol"
+            layout={{
+              "text-field": ["get", "name"],
+              "text-font": ["Noto Sans Bold"],
+              "text-size": 12,
+              "text-anchor": "bottom",
+              "text-offset": [0, -0.7],
+              "text-max-width": 9
+            }}
+            paint={{ "text-color": "#134e4a", "text-halo-color": "#ffffff", "text-halo-width": 2 }}
+          />
+        </Source>
+
+        {places
+          .filter((place) => place.isNew)
+          .map((place) => (
+            <Marker key={place.id} longitude={place.coords.lng} latitude={place.coords.lat} anchor="bottom">
               <Pin label={place.name} colour="bg-neutral-900" round />
-            ) : (
-              <span role="img" aria-label={place.name} className="block h-3 w-3 rounded-full border-2 border-white bg-brand shadow" />
-            )}
-          </Marker>
-        ))}
+            </Marker>
+          ))}
 
         {pickup && (
           <Marker longitude={pickup.lng} latitude={pickup.lat} anchor="bottom">
