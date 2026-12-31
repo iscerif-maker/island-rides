@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { select } from "d3-selection";
-import { type ZoomBehavior, type ZoomTransform, zoom, zoomIdentity } from "d3-zoom";
+import { easeCubicInOut, easeCubicOut } from "d3-ease";
+import { pointer, select } from "d3-selection";
+// Adds `.transition()` to D3 selections, which glides the map between views.
+import "d3-transition";
+import { type ZoomBehavior, type ZoomTransform, zoom, zoomIdentity, zoomTransform } from "d3-zoom";
 import { Layers, LocateFixed, Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,6 +44,14 @@ const CLOSE_UP = scaleFor(220);
 /** From this scale on, every place shows its name; further out, a name shows on hover or tap. */
 const NAMES_FROM = scaleFor(90);
 const MAX_SCALE = scaleFor(3000);
+
+/**
+ * How the map moves, as map apps do it. A zoom step (a button or the mouse wheel) starts fast and
+ * settles gently. A move to a new place (both pins, the phone's location) eases in and out.
+ * A finger's drag or pinch follows the finger with no easing. Times are in milliseconds.
+ */
+const STEP_MS = 300;
+const GLIDE_MS = 500;
 
 /** How far, in screen pixels, a mouse or finger may be from a dot and still count as on it. */
 const REACH = 14;
@@ -93,14 +104,40 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
+    /** The scale the mouse wheel is heading for while the map is still gliding there. */
+    let wheelTarget: number | undefined;
     const behaviour = zoom<SVGSVGElement, unknown>()
       .translateExtent(DRAWING_BOX)
       .on("zoom", (event: { transform: ZoomTransform; sourceEvent: unknown }) => {
-        if (event.sourceEvent) movedRef.current = true;
+        if (event.sourceEvent) {
+          movedRef.current = true;
+          wheelTarget = undefined;
+        }
         setView(event.transform);
       });
     zoomRef.current = behaviour;
-    select(svg).call(behaviour).on("dblclick.zoom", null);
+    select(svg)
+      .call(behaviour)
+      .on("dblclick.zoom", null)
+      // The mouse wheel glides to each new scale and settles, as map apps do, in place of
+      // D3's own wheel step, which jumps. The amount per notch is D3's default.
+      .on(
+        "wheel.zoom",
+        (event: WheelEvent) => {
+          event.preventDefault();
+          movedRef.current = true;
+          const [closest, furthest] = behaviour.scaleExtent();
+          const step = -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002) * (event.ctrlKey ? 10 : 1);
+          wheelTarget = Math.min(furthest, Math.max(closest, (wheelTarget ?? zoomTransform(svg).k) * 2 ** step));
+          select(svg)
+            .transition()
+            .duration(STEP_MS)
+            .ease(easeCubicOut)
+            .call(behaviour.scaleTo, wheelTarget, pointer(event, svg))
+            .on("end", () => (wheelTarget = undefined));
+        },
+        { passive: false }
+      );
     const observer = new ResizeObserver(([entry]) =>
       setSize({ width: entry.contentRect.width, height: entry.contentRect.height })
     );
@@ -111,9 +148,9 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
     };
   }, []);
 
-  /** Moves the map so a box on the drawing fills the screen, inside the padding. */
+  /** Moves the map so a box on the drawing fills the screen, inside the padding; gliding there when `glide` is set. */
   const show = useCallback(
-    (box: [DrawingPoint, DrawingPoint], padding: Padding, closest = MAX_SCALE) => {
+    (box: [DrawingPoint, DrawingPoint], padding: Padding, closest = MAX_SCALE, glide = false) => {
       const svg = svgRef.current;
       const behaviour = zoomRef.current;
       if (!svg || !behaviour || !size) return;
@@ -123,7 +160,9 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
       const scale = Math.min(roomX / Math.max(x1 - x0, 1), roomY / Math.max(y1 - y0, 1), closest);
       const x = padding.left + (roomX - (x1 - x0) * scale) / 2 - x0 * scale;
       const y = padding.top + (roomY - (y1 - y0) * scale) / 2 - y0 * scale;
-      select(svg).call(behaviour.transform, zoomIdentity.translate(x, y).scale(scale));
+      const view = zoomIdentity.translate(x, y).scale(scale);
+      if (glide) select(svg).transition().duration(GLIDE_MS).ease(easeCubicInOut).call(behaviour.transform, view);
+      else select(svg).call(behaviour.transform, view);
     },
     [size]
   );
@@ -146,7 +185,8 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
           [Math.max(a[0], b[0]), Math.max(a[1], b[1])]
         ],
         PINS_PADDING,
-        CLOSE_UP
+        CLOSE_UP,
+        true
       );
     } else if (!movedRef.current) {
       show(ISLAND_BOX, ISLAND_PADDING);
@@ -177,7 +217,7 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
     if (!me || !isOnDrawing(me)) return;
     movedRef.current = true;
     const point = toDrawing(me);
-    show([point, point], ISLAND_PADDING, CLOSE_UP);
+    show([point, point], ISLAND_PADDING, CLOSE_UP, true);
   }, [me, show]);
 
   const onScreen = (coords: Coords) => view.apply(toDrawing(coords));
@@ -198,7 +238,7 @@ export function RideMap({ pickup, dropoff, tukTuks = [], newPin, zones, onPick, 
   const zoomBy = (factor: number) => {
     if (!svgRef.current || !zoomRef.current) return;
     movedRef.current = true;
-    select(svgRef.current).call(zoomRef.current.scaleBy, factor);
+    select(svgRef.current).transition().duration(STEP_MS).ease(easeCubicOut).call(zoomRef.current.scaleBy, factor);
   };
 
   const toggleLayer = (layer: LayerId) =>
