@@ -32,7 +32,7 @@ export function AppLayout({ role }: { role: Role }) {
     <div className="flex h-dvh flex-col bg-neutral-100 text-neutral-900">
       <header className="z-20 flex items-center justify-between gap-2 bg-white px-3 py-2 shadow-sm">
         <div className="flex items-center gap-2">
-          <img src="/logo.svg" alt="" className="h-8 w-8" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="h-8 w-8" />
           <span className="text-base font-extrabold tracking-tight">{t("app.name")}</span>
         </div>
         <div className="flex items-center gap-2">

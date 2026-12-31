@@ -26,15 +26,14 @@ export default defineConfig({
       registerType: "autoUpdate",
       pwaAssets: { config: true, overrideManifestIcons: true },
       manifest: {
-        id: "/",
-        scope: "/",
+        // The app's id, scope and start address are left to the plugin, which sets them to the
+        // folder the app is published in.
         name: "Island Rides",
         short_name: "Island Rides",
         description: "Book a tuk tuk on Koh Rong.",
         lang: "en",
         display: "standalone",
         orientation: "portrait",
-        start_url: "/",
         theme_color: "#0f766e",
         background_color: "#0f766e"
       },

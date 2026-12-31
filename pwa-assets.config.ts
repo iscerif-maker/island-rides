@@ -10,7 +10,7 @@ export default defineConfig({
   preset: combinePresetAndAppleSplashScreens(minimal2023Preset, {
     padding: 0.3,
     resizeOptions: { background: "#0f766e", fit: "contain" },
-    linkMediaOptions: { log: false, addMediaScreen: true, basePath: "/", xhtml: false }
+    linkMediaOptions: { log: false, addMediaScreen: true, xhtml: false }
   }),
   images: ["public/logo.svg"]
 });

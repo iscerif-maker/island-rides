@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createHashRouter, Navigate } from "react-router";
 import { AppLayout } from "./components/AppLayout";
 import { CouncilPage } from "./features/admin/CouncilPage";
 import { DriversPage } from "./features/admin/DriversPage";
@@ -13,8 +13,13 @@ import { MyRidesPage } from "./features/rider/MyRidesPage";
 import { RideTrackerPage } from "./features/rider/RideTrackerPage";
 import { SignInPage } from "./features/signIn/SignInPage";
 
-/** Every address in the app. Each role has its own branch, and its layout sends other roles away. */
-export const router = createBrowserRouter([
+/**
+ * Every address in the app. Each role has its own branch, and its layout sends other roles away.
+ *
+ * The addresses sit after a `#` (React Router's hash router), because GitHub Pages serves plain
+ * files and cannot send every address to the app.
+ */
+export const router = createHashRouter([
   { path: "/", element: <SignInPage /> },
   {
     path: "/rider",

@@ -69,6 +69,10 @@ The app draws its own map of Koh Rong as an SVG (`src/components/RideMap.tsx`), 
 
 Google sign-in runs through the Firebase project `qr-tour-booking` (`firebase.json`, `src/firebase.ts`). Always pass `--project qr-tour-booking` to the Firebase CLI. Signing in does not yet decide who is a rider, driver or admin, and the data is still kept on each phone.
 
+## Publishing
+
+`.github/workflows/pages.yml` type-checks, tests, builds and publishes the app to GitHub Pages on every push to `main`, following Vite's guide for GitHub Pages. The build is told the folder the site lives in (`--base`), and everything else follows it. GitHub Pages serves plain files, so the app's addresses sit after a `#` (`/#/rider`, `/#/admin/zones`), using React Router's hash router. The published site is public to anyone with its address.
+
 ## Home screen app
 
 `public/logo.svg` is the one logo file. Icons and iPhone splash screens are generated from it at build time (`pwa-assets.config.ts`). The service worker and manifest come from `vite-plugin-pwa` (`vite.config.ts`).

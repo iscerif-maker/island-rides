@@ -25,7 +25,7 @@ export function SignInPage() {
         <LanguageSelect />
       </div>
       <div className="flex flex-1 flex-col items-center justify-center text-center">
-        <img src="/logo.svg" alt="" className="h-28 w-28 drop-shadow-lg" />
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="h-28 w-28 drop-shadow-lg" />
         <h1 className="mt-5 text-3xl font-extrabold tracking-tight">{t("app.name")}</h1>
         <p className="mt-1 text-white/85">{t("app.tagline")}</p>
       </div>
