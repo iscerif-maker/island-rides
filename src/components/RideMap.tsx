@@ -1,15 +1,28 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Layer, Map, Marker, NavigationControl, Source, type MapRef } from "react-map-gl/maplibre";
+import type { Polygon } from "geojson";
+import type { GeolocateControl as GeolocateControlInstance } from "maplibre-gl";
+import { GeolocateControl, Layer, Map, Marker, NavigationControl, Source, type MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 // MapLibre's own setup step for Vite: the map is told where its worker file is.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import kohRong from "../data/kohRong.json";
 import { ISLAND_BOUNDS, ZONES, zoneOutline } from "../data/zones";
 import type { Coords } from "../types";
 
 // A free OpenStreetMap style from OpenFreeMap. No key is needed.
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const BRAND = "#0f766e";
+
+/** The map cannot be dragged or zoomed out past this box, so nobody gets lost at sea. */
+const AROUND_ISLAND: [number, number, number, number] = [
+  ISLAND_BOUNDS[0] - 0.15,
+  ISLAND_BOUNDS[1] - 0.15,
+  ISLAND_BOUNDS[2] + 0.15,
+  ISLAND_BOUNDS[3] + 0.15
+];
+
+const ISLAND_GEOJSON = { type: "Feature" as const, properties: {}, geometry: kohRong as Polygon };
 
 const ZONES_GEOJSON = {
   type: "FeatureCollection" as const,
@@ -37,12 +50,18 @@ interface RideMapProps {
   places?: { id: string; coords: Coords; name: string; isNew?: boolean }[];
   /** When given, a tap on the map calls this with the point tapped. */
   onPick?: (coords: Coords) => void;
+  /**
+   * When given, the map asks for the phone's location as it opens, homes in on it, shows it as
+   * a blue dot and calls this with it. With no location the map simply stays on the island.
+   */
+  onLocate?: (coords: Coords) => void;
 }
 
 /** The real map of the island, with the village zones shaded and pins on top. It draws no routes. */
-export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick }: RideMapProps) {
+export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick, onLocate }: RideMapProps) {
   const { t } = useTranslation();
   const mapRef = useRef<MapRef>(null);
+  const locateRef = useRef<GeolocateControlInstance>(null);
 
   // Keep both pins in view. Runs again when the sheet grows or shrinks and the map changes size.
   const showBothPins = useCallback(() => {
@@ -64,14 +83,31 @@ export function RideMap({ pickup, dropoff, tukTuks = [], places = [], onPick }: 
         mapStyle={MAP_STYLE}
         workerUrl={workerUrl}
         attributionControl={{ compact: true }}
-        initialViewState={{ bounds: ISLAND_BOUNDS, fitBoundsOptions: { padding: 24 } }}
-        minZoom={9}
-        onLoad={showBothPins}
+        initialViewState={{ bounds: ISLAND_BOUNDS, fitBoundsOptions: { padding: 28 } }}
+        maxBounds={AROUND_ISLAND}
+        onLoad={() => {
+          showBothPins();
+          locateRef.current?.trigger();
+        }}
         onResize={showBothPins}
         cursor={onPick ? "crosshair" : "grab"}
         onClick={onPick && ((event) => onPick({ lat: event.lngLat.lat, lng: event.lngLat.lng }))}
       >
         <NavigationControl position="top-right" showCompass={false} />
+        {onLocate && (
+          <GeolocateControl
+            ref={locateRef}
+            position="top-right"
+            positionOptions={{ enableHighAccuracy: true }}
+            fitBoundsOptions={{ maxZoom: 15 }}
+            onGeolocate={(event) => onLocate({ lat: event.coords.latitude, lng: event.coords.longitude })}
+          />
+        )}
+
+        {/* The island's outline is part of the app, so it shows at once, before the map tiles arrive. */}
+        <Source id="island" type="geojson" data={ISLAND_GEOJSON}>
+          <Layer id="island-edge" type="line" paint={{ "line-color": BRAND, "line-width": 1.5 }} />
+        </Source>
 
         <Source id="zones" type="geojson" data={ZONES_GEOJSON}>
           <Layer id="zones-fill" type="fill" paint={{ "fill-color": BRAND, "fill-opacity": 0.08 }} />

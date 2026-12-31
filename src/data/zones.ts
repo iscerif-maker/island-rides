@@ -37,8 +37,11 @@ const ZONE_FARES: [ZoneId, ZoneId, number][] = [
 
 export const MAX_PASSENGERS = 4;
 
-/** The box the map opens on and stays inside: the whole island. [west, south, east, north] */
-export const ISLAND_BOUNDS: [number, number, number, number] = [103.15, 10.6, 103.38, 10.82];
+/**
+ * The box the map opens on: exactly the island, as OpenStreetMap outlines it
+ * (the outline itself is in kohRong.json). [west, south, east, north]
+ */
+export const ISLAND_BOUNDS: [number, number, number, number] = [103.181802, 10.6509867, 103.3158883, 10.780247];
 
 const EARTH_RADIUS_METRES = 6_371_000;
 const RAD = Math.PI / 180;

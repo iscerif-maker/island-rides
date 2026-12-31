@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LocateFixed, MapPin, Minus, Plus, Search } from "lucide-react";
+import { MapPin, Minus, Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { MapScreen } from "../../components/MapScreen";
@@ -32,7 +32,7 @@ export function BookRidePage() {
   const [field, setField] = useState<Field>("pickup");
   const [passengers, setPassengers] = useState(1);
   const [note, setNote] = useState("");
-  const [problem, setProblem] = useState<BookingProblem | "location" | null>(null);
+  const [problem, setProblem] = useState<BookingProblem | null>(null);
 
   const { pickup, dropoff } = pins;
   const quote = pickup && dropoff ? quoteRide(pickup, dropoff) : null;
@@ -49,11 +49,9 @@ export function BookRidePage() {
     setField(target === "pickup" ? "dropoff" : "pickup");
   };
 
-  const useMyLocation = () => {
-    navigator.geolocation.getCurrentPosition(
-      (position) => setPin("pickup", { lat: position.coords.latitude, lng: position.coords.longitude }),
-      () => setProblem("location")
-    );
+  /** The phone's location becomes the pickup when the rider has not chosen one and it is in a zone. */
+  const startFromMyLocation = (coords: Coords) => {
+    if (!pickup && zoneAt(coords)) setPin("pickup", coords);
   };
 
   const book = () => {
@@ -81,6 +79,7 @@ export function BookRidePage() {
           dropoff={dropoff}
           tukTuks={drivers.filter((d) => d.isOnline).map((d) => ({ id: d.id, coords: d.location }))}
           onPick={(coords) => setPin(field, coords)}
+          onLocate={startFromMyLocation}
         />
       }
     >
@@ -150,19 +149,13 @@ export function BookRidePage() {
               ))}
             </ul>
           )}
-          {field === "pickup" && (
-            <button type="button" onClick={useMyLocation} className="chip">
-              <LocateFixed className="h-4 w-4" aria-hidden />
-              {t("book.useMyLocation")}
-            </button>
-          )}
         </div>
       )}
 
       <div aria-live="polite">
         {shownProblem && (
           <p className="mt-3 rounded-2xl bg-rose-50 p-3 text-sm font-semibold text-rose-900">
-            {shownProblem === "location" ? t("book.locationFailed") : t(`book.problem.${shownProblem}`, { max: MAX_PASSENGERS })}
+            {t(`book.problem.${shownProblem}`, { max: MAX_PASSENGERS })}
           </p>
         )}
       </div>

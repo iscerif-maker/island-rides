@@ -60,8 +60,6 @@
     },
     "noPlaces": "No place with that name. Tap the map instead.",
     "outsideZones": "Outside our areas",
-    "useMyLocation": "Use my location",
-    "locationFailed": "We could not get your location. Tap the map instead.",
     "notePlaceholder": "Note for the driver, e.g. bungalow 4",
     "passengers": "Passengers",
     "fewerPassengers": "Fewer passengers",
