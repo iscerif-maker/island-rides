@@ -3,6 +3,7 @@ import { AppLayout } from "./components/AppLayout";
 import { DriversPage } from "./features/admin/DriversPage";
 import { FaresPage } from "./features/admin/FaresPage";
 import { PlacesPage } from "./features/admin/PlacesPage";
+import { ReportsPage } from "./features/admin/ReportsPage";
 import { RidesPage } from "./features/admin/RidesPage";
 import { DriverPage } from "./features/driver/DriverPage";
 import { BookRidePage } from "./features/rider/BookRidePage";
@@ -30,7 +31,8 @@ export const router = createBrowserRouter([
       { index: true, element: <RidesPage /> },
       { path: "drivers", element: <DriversPage /> },
       { path: "fares", element: <FaresPage /> },
-      { path: "places", element: <PlacesPage /> }
+      { path: "places", element: <PlacesPage /> },
+      { path: "reports", element: <ReportsPage /> }
     ]
   },
   { path: "*", element: <Navigate to="/" replace /> }
