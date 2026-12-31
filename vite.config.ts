@@ -50,5 +50,8 @@ export default defineConfig({
       devOptions: { enabled: true }
     })
   ],
-  server: { port: 5173, host: true }
+  // One fixed port, because Google sign-in only allows the addresses listed in firebase.json.
+  // `host: true` also serves the app to phones on the same Wi-Fi.
+  server: { port: 5198, strictPort: true, host: true },
+  preview: { port: 5199, strictPort: true, host: true }
 });

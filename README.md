@@ -14,7 +14,7 @@ bun install
 bun run dev
 ```
 
-Open the address it prints. To try it on a phone on the same Wi-Fi, run `bun run dev --host` and open the "Network" address.
+Open http://localhost:5198. The port is fixed in `vite.config.ts`, because Google sign-in only allows the addresses listed in `firebase.json`. To try it on a phone on the same Wi-Fi, open the "Network" address it prints. In VS Code the same commands are tasks (Terminal, Run Task).
 
 Other commands: `bun run typecheck`, `bun test`, `bun run build`.
 
